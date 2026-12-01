@@ -1,0 +1,23 @@
+// GeoServer Unauthenticated Stored Query Creation (CVE-2026-129243 / CVE-2026-120705)
+// KQL (Microsoft Sentinel) conversion of the Sigma rule of the same name.
+// Sigma source: sigma/geoserver_unauth_stored_query_creation.yml
+//
+// Table and field mapping: written against WebAccess_CL, see the mapping
+// notes in geoserver_service_slash_auth_bypass_cve_2026_129243.kql.
+// Additional field here:
+//   cs_username_s   -> authenticated user    (W3CIISLog: csUsername)
+// The core path needs the authenticated user field. If your web tier does
+// not populate it, this query still fires on the probe fingerprint path.
+WebAccess_CL
+| where c_uri_s has_any ("/geoserver/wfs", "/geoserver/ows")
+| where
+    cs_uri_query_s has_any ("CreateStoredQuery", "DropStoredQuery")
+    or cs_body_s has_any ("CreateStoredQuery", "DropStoredQuery")
+| where
+    // no authenticated user on the request
+    isempty(cs_username_s) or cs_username_s == "-"
+    // public proof of concept fingerprints (mutable, high confidence for the PoC)
+    or cs_user_agent_s has "GeoServer-RCE-PoC"
+    or cs_body_s matches regex @"gssec[0-9a-fA-F]{16,}"
+    or cs_uri_query_s matches regex @"gssec[0-9a-fA-F]{16,}"
+| project TimeGenerated, c_ip_s, c_uri_s, cs_uri_query_s, cs_username_s, cs_user_agent_s

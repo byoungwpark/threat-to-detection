@@ -11,6 +11,24 @@ finishes.
 CVSS and the CISA due date get an item looked at. They do not get it into a
 pack.
 
+## Reference estate
+
+Reach is scored against one fixed reference estate, so the score means the
+same thing every week: a typical small MSSP client running Windows and
+Microsoft 365, Microsoft Sentinel or Rapid7 InsightIDR, a common firewall
+or VPN at the edge, and widely used business web applications, some of
+them internet facing.
+
+- A product in the core of that estate scores Reach 2.
+- A product outside the core but run by a meaningful minority of such
+  clients scores Reach 1.
+- A product outside that world, such as a niche or OT product, scores
+  Reach 0.
+
+Per-client relevance is not part of this score. Whether a specific client
+runs the product is a deployment question, answered by the "Applies if
+you run" line in each pack brief.
+
 ## Gate
 
 Detectability is a gate, not just a score. An item with a detectability

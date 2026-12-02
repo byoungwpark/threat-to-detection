@@ -6,6 +6,11 @@
 - CVEs: CVE-2026-129243, CVE-2026-120705
 - Status: Sigma rules in test status. Validate in your environment before production use.
 
+**Applies if you run:** GeoServer 2.27.6 or earlier, 2.28.0 to 2.28.5, or
+3.0.0 to 3.0.1, with the WFS service reachable, especially internet
+facing or open to anonymous users. If you do not run GeoServer, skip
+this pack.
+
 ## Threat summary
 
 On 2026-11-27, CISA added two GeoServer vulnerabilities to the Known

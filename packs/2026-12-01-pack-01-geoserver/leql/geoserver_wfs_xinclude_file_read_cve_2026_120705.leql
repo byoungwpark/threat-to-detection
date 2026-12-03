@@ -1,0 +1,27 @@
+GeoServer WFS XInclude File Read or SSRF Attempt (CVE-2026-120705)
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma rule of the
+same name.
+Sigma source: sigma/geoserver_wfs_xinclude_file_read_cve_2026_120705.yml
+
+Log set and field mapping: see the notes in
+geoserver_service_slash_auth_bypass_cve_2026_129243.leql.
+
+--- LEQL query ---
+where(
+  (url ICONTAINS "/geoserver/wfs" OR url ICONTAINS "/geoserver/ows")
+  AND
+  (
+    query_string ICONTAINS "GetFeatureById" OR query_string ICONTAINS "urn:ogc:def:query:OGC-WFS"
+    OR body ICONTAINS "GetFeatureById" OR body ICONTAINS "urn:ogc:def:query:OGC-WFS"
+  )
+  AND
+  (
+    query_string ICONTAINS "xi:include" OR query_string ICONTAINS "xi%3Ainclude" OR query_string ICONTAINS "XInclude"
+    OR query_string ICONTAINS "href=\"file:" OR query_string ICONTAINS "href=\"http"
+    OR query_string ICONTAINS "file:///etc/" OR query_string ICONTAINS "security/config.xml" OR query_string ICONTAINS "security/usergroup"
+    OR body ICONTAINS "xi:include" OR body ICONTAINS "XInclude"
+    OR body ICONTAINS "xmlns:xi=\"http://www.w3.org/2001/XInclude\""
+    OR body ICONTAINS "href=\"file:" OR body ICONTAINS "href='file:" OR body ICONTAINS "href=\"http" OR body ICONTAINS "href='http"
+    OR body ICONTAINS "security/config.xml" OR body ICONTAINS "security/usergroup"
+  )
+)

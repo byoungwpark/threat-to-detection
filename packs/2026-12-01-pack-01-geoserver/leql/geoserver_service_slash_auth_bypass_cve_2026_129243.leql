@@ -1,0 +1,29 @@
+GeoServer Service Parameter Slash Authorization Bypass (CVE-2026-129243)
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma rule of the
+same name.
+Sigma source: sigma/geoserver_service_slash_auth_bypass_cve_2026_129243.yml
+
+Log set and field mapping: run against the web access, WAF or reverse
+proxy log set in front of GeoServer. Field names below follow the Sigma
+webserver naming used across this pack. Map them to your event source
+parser before use:
+  url          -> request URL path
+  query_string -> query string
+  body         -> request body (only where the source logs it)
+  user_agent   -> user agent
+  source_ip    -> client IP
+If the log set has no parsed body field, run the query against the raw
+event message instead and drop the body clause.
+
+--- LEQL query ---
+where(
+  (url ICONTAINS "/geoserver/wfs" OR url ICONTAINS "/geoserver/ows" OR url ICONTAINS "/geoserver/wms" OR url ICONTAINS "/geoserver/wcs")
+  AND
+  (
+    query_string = /service=[^&\s]*\/[^&\s]*/
+    OR query_string = /service=[^&\s]*%2[fF][^&\s]*/
+    OR body = /service="[^"]*\/[^"]*"/
+    OR body = /service='[^']*\/[^']*'/
+    OR body = /service=[^<\s]*\/[^<\s]*/
+  )
+)

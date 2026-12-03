@@ -91,6 +91,30 @@ Stored in Files (rule 3, for the observed file targets).
 Any one rule firing is an investigation trigger. Rules 1, 2 and 3 firing
 in sequence from the same source is near-certain exploitation.
 
+## Validation
+
+How these rules were tested, and what has not been tested yet:
+
+- Layer 1, static validation: the three Sigma rules parse as valid
+  YAML and follow the Sigma field and condition structure. The KQL
+  and LEQL conversions were syntax-reviewed and checked selection by
+  selection against the Sigma originals. They have not been executed
+  against a live Microsoft Sentinel or Rapid7 InsightIDR instance.
+- Layer 2, synthetic log test: a 19-case synthetic test set ships in
+  `tests/` (fabricated log lines only, TEST-NET addresses, no exploit
+  run). On 2026-12-02 the expected results were checked with a local
+  matcher implementing the KQL rules' logic field for field: 19 of
+  19 cases matched their expected result, with no cross-fires
+  between rules. That is a logic check; the set has not yet been run
+  in a real Sentinel or InsightIDR test workspace. Run instructions
+  are in `tests/README.md`.
+- Graduation: a rule in this pack moves from `test` to `stable` only
+  when the synthetic set passes in the target environment and the
+  rule has run clean against real benign traffic for a tuning window
+  of 7 to 30 days with no false positives. Until then, keep the
+  rules in test status and treat every firing as an investigation
+  trigger, not a confirmed compromise.
+
 ## Indicators
 
 No network indicators (IP addresses, domains) were published in the

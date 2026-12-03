@@ -1,0 +1,94 @@
+title: PHP Worker Process Spawns Shell or Download Tool (Possible PHP2Shell RCE)
+id: 126184e5-33c8-4598-ab33-2b9e4c8952ea
+status: test
+description: |
+  Detects a PHP web worker process spawning a shell, interpreter,
+  download tool or reconnaissance utility, the expected success
+  signal of CVE-2026-109618 and CVE-2026-109619 ("php2shell") and of
+  PHP web shell activity generally. A PHP worker serving web requests
+  has almost no legitimate reason to execute an operating system
+  shell: code execution inside the worker is the vulnerability's
+  payload, and public reporting on these CVEs, including CISA's own
+  guidance, names PHP worker processes launching shells or
+  downloading tools as the activity to monitor. The rule uses the
+  real parent and child relationship in process creation telemetry,
+  not keyword co-occurrence in a log line. Two branches: a dedicated
+  PHP SAPI parent (php-fpm, php-cgi, LiteSpeed lsphp, FrankenPHP)
+  spawning any listed child tool, or any PHP serving parent,
+  including Apache httpd or apache2 under mod_php where PHP runs
+  inside the web server process, running a reverse shell or dropper
+  command line. Affected PHP branches are 8.2 before 8.2.35, 8.3
+  before 8.3.36, 8.4 before 8.4.27 and 8.5 before 8.5.12. Fixed in
+  PHP 8.5.12, 8.4.27, 8.3.36 and 8.2.35.
+references:
+  - https://www.cisa.gov/news-events/alerts/2026/10/21/critical-vulnerabilities-php-require-immediate-patching
+  - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-109618
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-109619
+author: Byoungwook Park
+date: 2026/12/02
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.execution
+  - attack.t1059.004
+  - cve.2026-109618
+  - cve.2026-109619
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_parent_sapi:
+    ParentImage|contains:
+      - '/php-fpm'
+      - '/php-cgi'
+      - '/lsphp'
+      - '/frankenphp'
+  selection_parent_modphp:
+    ParentImage|endswith:
+      - '/apache2'
+      - '/httpd'
+  selection_child_shell:
+    Image|endswith:
+      - '/sh'
+      - '/bash'
+      - '/dash'
+      - '/ash'
+      - '/zsh'
+  selection_child_tool:
+    Image|endswith:
+      - '/curl'
+      - '/wget'
+      - '/nc'
+      - '/ncat'
+      - '/socat'
+      - '/python'
+      - '/python3'
+      - '/perl'
+      - '/whoami'
+      - '/id'
+      - '/uname'
+  selection_child_php_cli:
+    Image|re: '/php[0-9.]*$'
+  selection_cmdline_suspicious:
+    CommandLine|contains:
+      - '/dev/tcp/'
+      - '/dev/udp/'
+      - 'bash -i'
+      - 'sh -i'
+      - 'nc -e'
+      - 'mkfifo'
+      - 'fsockopen'
+  filter_mail_media:
+    CommandLine|contains:
+      - 'sendmail'
+      - '/convert'
+      - 'ffmpeg'
+      - 'ffprobe'
+      - 'pdftotext'
+  condition: ((selection_parent_sapi and (selection_child_shell or selection_child_tool or selection_child_php_cli)) or ((selection_parent_sapi or selection_parent_modphp) and selection_cmdline_suspicious)) and not filter_mail_media
+falsepositives:
+  - PHP applications that shell out by design: some frameworks and plugins run image or media processing, send mail through an external binary, or run scheduled jobs from the web worker. The built-in filter covers common mail and media tools; inventory your applications' exec, shell_exec and proc_open use and extend the filter with the exact command lines you approve, rather than excluding whole hosts.
+  - Under mod_php the parent is the Apache process itself, which also parents legitimate CGI children on mixed-use servers. On such hosts rely on the suspicious command line branch and on correlation with the other rules in this pack.
+  - This rule is deliberately behavioural and is not specific to these two CVEs: it also fires on other PHP remote code execution and on uploaded web shells. That breadth is intended; triage on the host's PHP version and patch state.
+level: high

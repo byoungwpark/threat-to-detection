@@ -1,0 +1,25 @@
+PHP2Shell Burst of POST Server Errors From One Source (Correlation)
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma
+correlation rule of the same name.
+Sigma source: sigma/php2shell_burst_post_server_errors_correlation.yml
+
+Log set and field mapping: see the notes in
+php2shell_base_post_server_error.leql.
+
+This query applies the base rule's selection, then groups by source
+address and host and counts events, mirroring the Sigma correlation
+rule (event_count >= 5 in 5m, group-by c-ip and ComputerName). LEQL
+returns the counts per group; the threshold itself is applied where
+the query is used as an alert: alert when a group's count reaches 5
+inside a 5 minute window. Threshold and window are tuning starting
+points: measure your normal per-source POST error rate first, and
+expect shared egress (corporate NAT, load balancers hiding the real
+source) to need a higher threshold.
+
+--- LEQL query ---
+where(
+  method = "POST"
+  AND (status = 500 OR status = 502)
+  AND (url = /\.php$/ OR query_string ICONTAINS ".php")
+)
+| groupby(source_ip, host) calculate(count)

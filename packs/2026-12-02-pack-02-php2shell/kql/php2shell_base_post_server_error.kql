@@ -1,0 +1,20 @@
+// PHP2Shell Base Rule - POST Request Answered With Server Error
+// KQL (Microsoft Sentinel) conversion of the Sigma base rule of the
+// same name. Sigma source: sigma/php2shell_base_post_server_error.yml
+//
+// Table and field mapping: same WebAccess_CL table as the Pack 02
+// multipart rule. Map to your ingestion before use:
+//   cs_method_s    -> HTTP method       (W3CIISLog: csMethod)
+//   cs_uri_stem_s  -> request URL path  (W3CIISLog: csUriStem)
+//   cs_uri_query_s -> query string      (W3CIISLog: csUriQuery)
+//   sc_status_d    -> HTTP status code, as an integer (W3CIISLog: scStatus)
+// This base query is a counting input only, matching the Sigma base
+// rule: one event is routine and must not alert on its own. Alerting
+// belongs to the companion correlation query,
+// php2shell_burst_post_server_errors_correlation.kql.
+WebAccess_CL
+| where cs_method_s =~ "POST"
+| where sc_status_d in (500, 502)
+| where cs_uri_stem_s endswith ".php"
+     or cs_uri_query_s contains ".php"
+| project TimeGenerated, ComputerName, c_ip_s, cs_uri_stem_s, cs_uri_query_s, sc_status_d

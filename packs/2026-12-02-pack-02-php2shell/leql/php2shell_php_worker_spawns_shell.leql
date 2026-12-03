@@ -1,0 +1,54 @@
+PHP Worker Process Spawns Shell or Download Tool (Possible PHP2Shell RCE)
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma rule of the
+same name.
+Sigma source: sigma/php2shell_php_worker_spawns_shell.yml
+
+Log set and field mapping: run against the endpoint process log set
+(Insight Agent process data or an EDR/sysmon feed forwarded to
+InsightIDR). Field names below are descriptive; map them to your
+parser's process fields before use:
+  parent_image -> full path of the parent process image
+  image        -> full path of the child process image
+  command_line -> full command line of the child process
+InsightIDR process fields are unparsed in some sources; where the log
+set has no parsed parent field, this query cannot express the parent
+and child relationship and the Sigma or KQL version should be used
+instead. The parent match for the dedicated PHP SAPIs is a contains
+match, so versioned binaries such as php-fpm8.3 match. The mail and
+media filter is applied as a negation, exactly as in the Sigma rule.
+
+--- LEQL query ---
+where(
+  (
+    (
+      parent_image ICONTAINS "/php-fpm" OR parent_image ICONTAINS "/php-cgi"
+      OR parent_image ICONTAINS "/lsphp" OR parent_image ICONTAINS "/frankenphp"
+    )
+    AND
+    (
+      image = /\/(sh|bash|dash|ash|zsh|curl|wget|nc|ncat|socat|python|python3|perl|whoami|id|uname)$/
+      OR image = /\/php[0-9.]*$/
+    )
+  )
+  OR
+  (
+    (
+      parent_image ICONTAINS "/php-fpm" OR parent_image ICONTAINS "/php-cgi"
+      OR parent_image ICONTAINS "/lsphp" OR parent_image ICONTAINS "/frankenphp"
+      OR parent_image = /\/(apache2|httpd)$/
+    )
+    AND
+    (
+      command_line ICONTAINS "/dev/tcp/" OR command_line ICONTAINS "/dev/udp/"
+      OR command_line ICONTAINS "bash -i" OR command_line ICONTAINS "sh -i"
+      OR command_line ICONTAINS "nc -e" OR command_line ICONTAINS "mkfifo"
+      OR command_line ICONTAINS "fsockopen"
+    )
+  )
+)
+AND NOT
+(
+  command_line ICONTAINS "sendmail" OR command_line ICONTAINS "/convert"
+  OR command_line ICONTAINS "ffmpeg" OR command_line ICONTAINS "ffprobe"
+  OR command_line ICONTAINS "pdftotext"
+)

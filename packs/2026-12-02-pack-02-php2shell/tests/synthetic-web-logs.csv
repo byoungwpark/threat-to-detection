@@ -1,0 +1,72 @@
+case_id,TimeGenerated,ComputerName,c-ip,cs-method,cs-uri-stem,cs-uri-query,sc-status,cs-user-agent,cs-content-type,cs-cookie,cs-body,expected_rule1,expected_base,expected_correlation,notes
+W01,2026-10-26T14:00:00Z,web-01,192.0.2.10,POST,/upload.php,,200,Mozilla/5.0,multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW,PHPSESSID=%00abc123,"------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name=""PHP_SESSION_UPLOAD_PROGRESS""
+
+upload123
+Content-Disposition: form-data; name=""file""; filename=""a.png""
+Content-Type: image/png
+
+PNGDATA",FIRE,NO FIRE,NO FIRE,Rule 1: upload progress + null-byte session id
+W02,2026-10-26T14:01:00Z,web-01,192.0.2.11,POST,/upload.php,,200,Mozilla/5.0,multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW,PHPSESSID=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,"------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name=""PHP_SESSION_UPLOAD_PROGRESS""
+
+upload123
+Content-Disposition: form-data; name=""file""; filename=""a.png""
+Content-Type: image/png
+
+PNGDATA",FIRE,NO FIRE,NO FIRE,Rule 1: upload progress + oversized session cookie (140 chars)
+W03,2026-10-26T14:02:00Z,web-01,192.0.2.12,POST,/submit.php,,200,Mozilla/5.0,multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW,PHPSESSID=abc123def456abc123def456abc1,"------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name=""PHP_SESSION_UPLOAD_PROGRESS""
+
+up9
+Content-Disposition: form-data; name=""a[][][][]""
+
+1",FIRE,NO FIRE,NO FIRE,Rule 1: upload progress + deep field nesting a[][][][]
+W04,2026-10-26T14:03:00Z,web-01,192.0.2.13,POST,/index.php,,200,php2shell-scan/1.0,multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW,PHPSESSID=abc123def456abc123def456abc1,"------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name=""title""
+
+hello
+Content-Disposition: form-data; name=""file""; filename=""a.png""
+
+PNGDATA",FIRE,NO FIRE,NO FIRE,Rule 1: scanner user agent alone (with multipart POST)
+W05,2026-10-26T14:04:00Z,web-01,192.0.2.14,POST,/index.php,,200,Mozilla/5.0,multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW,PHPSESSID=abc123def456abc123def456abc1,"------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name=""probe""
+
+B7kQpoc61",FIRE,NO FIRE,NO FIRE,Rule 1: public PoC body marker B7kQpoc61
+W06,2026-10-26T14:05:00Z,web-01,192.0.2.15,PUT,/upload.php,PHP_SESSION_UPLOAD_PROGRESS=up1,200,Mozilla/5.0,multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW,PHPSESSID=\x00zz,"------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name=""title""
+
+hello
+Content-Disposition: form-data; name=""file""; filename=""a.png""
+
+PNGDATA",FIRE,NO FIRE,NO FIRE,"Rule 1: upload progress in query string + literal backslash-x00 session id, PUT method"
+W07,2026-10-26T14:06:00Z,web-01,192.0.2.20,POST,/upload.php,,200,Mozilla/5.0,multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW,PHPSESSID=abc123def456abc123def456abc1,"------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name=""PHP_SESSION_UPLOAD_PROGRESS""
+
+upload123
+Content-Disposition: form-data; name=""file""; filename=""a.png""
+Content-Type: image/png
+
+PNGDATA",NO FIRE,NO FIRE,NO FIRE,"Normal upload form using upload progress, normal session id"
+W08,2026-10-26T14:07:00Z,web-01,192.0.2.21,POST,/submit.php,,200,Mozilla/5.0,multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxkTrZu0gW,PHPSESSID=abc123def456abc123def456abc1,"------WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name=""title""
+
+hello
+Content-Disposition: form-data; name=""file""; filename=""a.png""
+
+PNGDATA",NO FIRE,NO FIRE,NO FIRE,Multipart POST with no upload progress field
+W09,2026-10-26T14:08:00Z,web-01,192.0.2.22,GET,/upload.php,PHP_SESSION_UPLOAD_PROGRESS=up1,200,Mozilla/5.0,text/html,PHPSESSID=%00abc,-,NO FIRE,NO FIRE,NO FIRE,GET request: method gate blocks Rule 1
+W10,2026-10-26T14:09:00Z,web-01,192.0.2.23,POST,/upload.php,,200,Mozilla/5.0,application/x-www-form-urlencoded,PHPSESSID=%00abc,PHP_SESSION_UPLOAD_PROGRESS=up1&x=1,NO FIRE,NO FIRE,NO FIRE,Urlencoded body: multipart gate blocks Rule 1 despite upload progress + null byte
+W11,2026-10-26T14:10:00Z,web-01,192.0.2.31,POST,/index.php,,500,Mozilla/5.0,application/x-www-form-urlencoded,PHPSESSID=abc123def456abc123def456abc1,a=1,NO FIRE,FIRE,NO FIRE,"Single POST 500: base fires, correlation does not (below threshold)"
+W12,2026-10-26T14:10:00Z,web-01,192.0.2.30,POST,/index.php,,500,Mozilla/5.0,application/x-www-form-urlencoded,PHPSESSID=abc123def456abc123def456abc1,a=1,NO FIRE,FIRE,FIRE,"Burst member 1 of 5 from one source in 5 minutes: base fires, correlation fires"
+W13,2026-10-26T14:11:00Z,web-01,192.0.2.30,POST,/index.php,,502,Mozilla/5.0,application/x-www-form-urlencoded,PHPSESSID=abc123def456abc123def456abc1,a=1,NO FIRE,FIRE,FIRE,"Burst member 2 of 5 from one source in 5 minutes: base fires, correlation fires"
+W14,2026-10-26T14:12:00Z,web-01,192.0.2.30,POST,/index.php,,500,Mozilla/5.0,application/x-www-form-urlencoded,PHPSESSID=abc123def456abc123def456abc1,a=1,NO FIRE,FIRE,FIRE,"Burst member 3 of 5 from one source in 5 minutes: base fires, correlation fires"
+W15,2026-10-26T14:13:00Z,web-01,192.0.2.30,POST,/index.php,,502,Mozilla/5.0,application/x-www-form-urlencoded,PHPSESSID=abc123def456abc123def456abc1,a=1,NO FIRE,FIRE,FIRE,"Burst member 4 of 5 from one source in 5 minutes: base fires, correlation fires"
+W16,2026-10-26T14:14:00Z,web-01,192.0.2.30,POST,/index.php,,500,Mozilla/5.0,application/x-www-form-urlencoded,PHPSESSID=abc123def456abc123def456abc1,a=1,NO FIRE,FIRE,FIRE,"Burst member 5 of 5 from one source in 5 minutes: base fires, correlation fires"
+W17,2026-10-26T14:17:00Z,web-01,192.0.2.32,POST,/index.php,,200,Mozilla/5.0,application/x-www-form-urlencoded,PHPSESSID=abc123def456abc123def456abc1,a=1,NO FIRE,NO FIRE,NO FIRE,POST 200 OK: no base match
+W18,2026-10-26T14:18:00Z,web-01,192.0.2.33,GET,/index.php,,500,Mozilla/5.0,text/html,,-,NO FIRE,NO FIRE,NO FIRE,GET 500: method gate blocks base rule
+W19,2026-10-26T14:19:00Z,web-01,192.0.2.34,POST,/submit,,500,Mozilla/5.0,application/x-www-form-urlencoded,PHPSESSID=abc123def456abc123def456abc1,a=1,NO FIRE,NO FIRE,NO FIRE,POST 500 to non-PHP URI with no .php in query
+W20,2026-10-26T14:20:00Z,web-01,192.0.2.35,POST,/handler,next=/legacy.php,500,Mozilla/5.0,application/x-www-form-urlencoded,PHPSESSID=abc123def456abc123def456abc1,a=1,NO FIRE,FIRE,NO FIRE,POST 500 where .php appears in the query string: base fires via query branch
+W21,2026-10-26T14:21:00Z,web-01,192.0.2.40,POST,/index.php,,500,Mozilla/5.0,application/x-www-form-urlencoded,PHPSESSID=abc123def456abc123def456abc1,a=1,NO FIRE,FIRE,NO FIRE,"Second source with only 3 errors: base fires, correlation does not (grouping by source)"
+W22,2026-10-26T14:22:00Z,web-01,192.0.2.40,POST,/index.php,,500,Mozilla/5.0,application/x-www-form-urlencoded,PHPSESSID=abc123def456abc123def456abc1,a=1,NO FIRE,FIRE,NO FIRE,"Second source with only 3 errors: base fires, correlation does not (grouping by source)"
+W23,2026-10-26T14:23:00Z,web-01,192.0.2.40,POST,/index.php,,500,Mozilla/5.0,application/x-www-form-urlencoded,PHPSESSID=abc123def456abc123def456abc1,a=1,NO FIRE,FIRE,NO FIRE,"Second source with only 3 errors: base fires, correlation does not (grouping by source)"

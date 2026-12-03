@@ -1,0 +1,57 @@
+// PHP Worker Process Spawns Shell or Download Tool (Possible PHP2Shell RCE)
+// KQL (Microsoft Sentinel) conversion of the Sigma rule of the same name.
+// Sigma source: sigma/php2shell_php_worker_spawns_shell.yml
+//
+// Table and field mapping: this query uses the Microsoft Defender for
+// Endpoint table DeviceProcessEvents, available in Sentinel through the
+// Defender connector. Sigma's ParentImage and Image are full paths, so
+// the query first rebuilds them from the Defender folder and file name
+// columns:
+//   ParentImage   -> InitiatingProcessFolderPath + InitiatingProcessFileName
+//   Image         -> FolderPath + FileName
+//   CommandLine   -> ProcessCommandLine
+// The parent match for the dedicated PHP SAPIs is a contains match, so
+// versioned binaries such as php-fpm8.3 match. The mail and media filter
+// is applied last, exactly as in the Sigma rule: a matching command line
+// suppresses the event even when the parent and child match.
+DeviceProcessEvents
+| extend ParentImage = strcat(InitiatingProcessFolderPath, "/", InitiatingProcessFileName)
+| extend Image = strcat(FolderPath, "/", FileName)
+| extend IsSapiParent = ParentImage contains "/php-fpm"
+                     or ParentImage contains "/php-cgi"
+                     or ParentImage contains "/lsphp"
+                     or ParentImage contains "/frankenphp"
+| extend IsModPhpParent = ParentImage endswith "/apache2"
+                       or ParentImage endswith "/httpd"
+| extend IsShellOrToolChild = Image endswith "/sh"
+                       or Image endswith "/bash"
+                       or Image endswith "/dash"
+                       or Image endswith "/ash"
+                       or Image endswith "/zsh"
+                       or Image endswith "/curl"
+                       or Image endswith "/wget"
+                       or Image endswith "/nc"
+                       or Image endswith "/ncat"
+                       or Image endswith "/socat"
+                       or Image endswith "/python"
+                       or Image endswith "/python3"
+                       or Image endswith "/perl"
+                       or Image endswith "/whoami"
+                       or Image endswith "/id"
+                       or Image endswith "/uname"
+                       or Image matches regex @"/php[0-9.]*$"
+| extend HasSuspiciousCmdline = ProcessCommandLine contains "/dev/tcp/"
+                       or ProcessCommandLine contains "/dev/udp/"
+                       or ProcessCommandLine contains "bash -i"
+                       or ProcessCommandLine contains "sh -i"
+                       or ProcessCommandLine contains "nc -e"
+                       or ProcessCommandLine contains "mkfifo"
+                       or ProcessCommandLine contains "fsockopen"
+| where (IsSapiParent and IsShellOrToolChild)
+     or ((IsSapiParent or IsModPhpParent) and HasSuspiciousCmdline)
+| where ProcessCommandLine !contains "sendmail"
+    and ProcessCommandLine !contains "/convert"
+    and ProcessCommandLine !contains "ffmpeg"
+    and ProcessCommandLine !contains "ffprobe"
+    and ProcessCommandLine !contains "pdftotext"
+| project TimeGenerated, DeviceName, ParentImage, Image, ProcessCommandLine

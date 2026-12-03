@@ -1,0 +1,46 @@
+title: PHP2Shell Base Rule - POST Request Answered With Server Error
+name: php2shell_post_server_error_base
+id: 20d58a92-be9b-4b7c-bb74-c9d6ea947d19
+status: test
+description: |
+  Base rule for the Pack 02 correlation rule. It matches a single
+  POST request to a PHP resource that the server answered with a
+  500 or 502 status, the visible web log footprint of a PHP worker
+  dying on a fatal error or a crashed request. One such event is
+  routine and must not alert on its own, which is why this rule is
+  level low and exists only as the counting input for the
+  correlation rule php2shell_burst_post_server_errors, which fires
+  when one source produces several of these events in a short
+  window, the repeated arming pattern of CVE-2026-109618 and
+  CVE-2026-109619 ("php2shell") exploitation.
+references:
+  - https://www.cisa.gov/news-events/alerts/2026/10/21/critical-vulnerabilities-php-require-immediate-patching
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-109618
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-109619
+author: Byoungwook Park
+date: 2026/12/02
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - cve.2026-109618
+  - cve.2026-109619
+logsource:
+  category: webserver
+detection:
+  selection_method:
+    cs-method:
+      - 'POST'
+  selection_status:
+    sc-status:
+      - 500
+      - 502
+  selection_php_uri:
+    c-uri|endswith:
+      - '.php'
+  selection_php_query:
+    cs-uri-query|contains:
+      - '.php'
+  condition: selection_method and selection_status and (selection_php_uri or selection_php_query)
+falsepositives:
+  - Expected at volume. Broken deployments, bad releases and overloaded PHP-FPM pools all produce POST requests answered with 500 or 502. This rule is a counting base only; alerting belongs to the correlation rule, and even there a burst should be checked against change and incident records first.
+level: low

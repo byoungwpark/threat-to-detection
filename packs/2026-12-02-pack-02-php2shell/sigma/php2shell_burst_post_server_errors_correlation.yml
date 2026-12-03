@@ -1,0 +1,46 @@
+title: PHP2Shell Burst of POST Server Errors From One Source (Correlation)
+id: 92bb04b0-73bb-4473-9589-620dc5375abd
+status: test
+description: |
+  Correlation rule for CVE-2026-109618 and CVE-2026-109619
+  ("php2shell"). Exploitation is a multi request sequence: the
+  attacker repeatedly forces PHP worker memory exhaustion while
+  positioning the follow-on request, so a vulnerable server shows a
+  burst of POST requests answered with 500 or 502 in a short window,
+  usually from one source. A single such error is noise; five or
+  more from one source against one host inside five minutes is the
+  arming pattern. This rule counts events from the base rule
+  php2shell_post_server_error_base, grouped by source address and
+  host. The threshold and window are tuning starting points: measure
+  your normal POST error rate per source before enabling alerting,
+  and expect shared egress, such as a corporate NAT or a load
+  balancer that hides the real source, to need a higher threshold.
+  Affected PHP branches are 8.2 before 8.2.35, 8.3 before 8.3.36,
+  8.4 before 8.4.27 and 8.5 before 8.5.12. Fixed in PHP 8.5.12,
+  8.4.27, 8.3.36 and 8.2.35.
+references:
+  - https://www.cisa.gov/news-events/alerts/2026/10/21/critical-vulnerabilities-php-require-immediate-patching
+  - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-109618
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-109619
+author: Byoungwook Park
+date: 2026/12/02
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - cve.2026-109618
+  - cve.2026-109619
+correlation:
+  type: event_count
+  rules:
+    - php2shell_post_server_error_base
+  group-by:
+    - c-ip
+    - ComputerName
+  timespan: 5m
+  condition:
+    gte: 5
+falsepositives:
+  - A failing release or a sick PHP-FPM pool produces exactly this shape from many sources at once; the per-source grouping is what separates an attack burst from an outage. If a burst fires for many sources simultaneously, suspect the deployment first.
+  - Health checks and synthetic monitors that POST and record errors can form a single-source burst. Exclude known monitor addresses once identified, by address, not by user agent.
+level: medium

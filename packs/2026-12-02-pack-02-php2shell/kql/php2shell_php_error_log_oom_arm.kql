@@ -1,0 +1,17 @@
+// PHP2Shell PHP Error Log Memory Exhaustion Arm (CVE-2026-109618, CVE-2026-109619)
+// KQL (Microsoft Sentinel) conversion of the Sigma rule of the same name.
+// Sigma source: sigma/php2shell_php_error_log_oom_arm.yml
+//
+// Table and field mapping: PHP error logs have no native Sentinel table,
+// so this query is written against a custom table PhpErrorLog_CL holding
+// one error log line per row. Map to your ingestion before use:
+//   Message_s -> the full error log line (PHP-FPM pool wrappers included)
+// All three tokens must appear in the same line. The decisive token is
+// "in Unknown on line 0": a genuine application memory exhaustion names
+// the script file that ran out of memory, while the exploit's fatal is
+// raised during request initialisation, outside any script.
+PhpErrorLog_CL
+| where Message_s contains "Allowed memory size of"
+    and Message_s contains "exhausted"
+    and Message_s contains "in Unknown on line 0"
+| project TimeGenerated, ComputerName, Message_s

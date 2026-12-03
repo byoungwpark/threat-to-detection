@@ -1,0 +1,32 @@
+// PHP2Shell Burst of POST Server Errors From One Source (Correlation)
+// KQL (Microsoft Sentinel) conversion of the Sigma correlation rule of
+// the same name. Sigma source:
+// sigma/php2shell_burst_post_server_errors_correlation.yml
+//
+// This query applies the base rule's selection (POST to a PHP resource
+// answered 500 or 502, same WebAccess_CL field mapping as
+// php2shell_base_post_server_error.kql), then counts events per source
+// address and host in 5 minute bins and returns only groups at or
+// above the threshold of 5, mirroring the Sigma correlation rule
+// (event_count >= 5 in 5m, group-by c-ip and ComputerName).
+//
+// One conversion caveat: Sigma correlation counts a sliding window,
+// while this query counts fixed 5 minute bins. A burst straddling a
+// bin boundary can split across two bins and stay under the threshold
+// in each. If that edge case matters in your environment, run the
+// query with a 1 minute bin and a threshold of 5 as a sensitivity
+// check. Threshold and window are tuning starting points either way:
+// measure your normal per-source POST error rate first, and expect
+// shared egress (corporate NAT, load balancers hiding the real
+// source) to need a higher threshold.
+WebAccess_CL
+| where cs_method_s =~ "POST"
+| where sc_status_d in (500, 502)
+| where cs_uri_stem_s endswith ".php"
+     or cs_uri_query_s contains ".php"
+| summarize EventCount = count(),
+            FirstSeen = min(TimeGenerated),
+            LastSeen = max(TimeGenerated)
+        by c_ip_s, ComputerName, WindowStart = bin(TimeGenerated, 5m)
+| where EventCount >= 5
+| project FirstSeen, LastSeen, ComputerName, c_ip_s, EventCount

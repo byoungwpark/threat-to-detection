@@ -1,0 +1,22 @@
+PHP2Shell Base Rule - POST Request Answered With Server Error
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma base rule
+of the same name.
+Sigma source: sigma/php2shell_base_post_server_error.yml
+
+Log set and field mapping: see the notes in
+php2shell_multipart_upload_progress_exploit_attempt.leql. Additional
+fields here:
+  url          -> request URL path
+  query_string -> query string
+  status       -> HTTP status code
+This base query is a counting input only, matching the Sigma base
+rule: one event is routine and must not alert on its own. Alerting
+belongs to the companion correlation query,
+php2shell_burst_post_server_errors_correlation.leql.
+
+--- LEQL query ---
+where(
+  method = "POST"
+  AND (status = 500 OR status = 502)
+  AND (url = /\.php$/ OR query_string ICONTAINS ".php")
+)

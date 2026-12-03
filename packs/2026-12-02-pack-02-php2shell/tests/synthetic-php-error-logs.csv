@@ -1,0 +1,7 @@
+case_id,TimeGenerated,ComputerName,Message,expected,notes
+E01,2026-10-26T14:00:05Z,web-01,PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 20480 bytes) in Unknown on line 0,FIRE,Rule 2: canonical exploit arm fatal
+E02,2026-10-26T14:01:05Z,web-01,"[pool www] child 412 said into stderr: ""PHP Fatal error:  Allowed memory size of 268435456 bytes exhausted (tried to allocate 65536 bytes) in Unknown on line 0""",FIRE,Rule 2: same fatal inside PHP-FPM pool wrapper text
+E03,2026-10-26T14:02:05Z,web-01,PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 4096 bytes) in /var/www/html/report.php on line 128,NO FIRE,Genuine application OOM naming a real script and line
+E04,2026-10-26T14:03:05Z,web-01,PHP Warning:  session_start(): Failed to decode session object. Session has been destroyed in /var/www/html/index.php on line 12,NO FIRE,Session decode warning alone is deliberately not required by Rule 2
+E05,2026-10-26T14:04:05Z,web-01,PHP Fatal error:  Allowed memory size of 67108864 bytes exhausted (tried to allocate 1024 bytes) in Unknown on line 42,NO FIRE,"Unknown file but line 42, not line 0: exact token gate"
+E06,2026-10-26T14:05:05Z,web-01,"PHP Warning:  Undefined array key ""q"" in /var/www/html/search.php on line 33",NO FIRE,Unrelated routine warning

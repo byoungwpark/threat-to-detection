@@ -1,0 +1,52 @@
+title: PHP2Shell PHP Error Log Memory Exhaustion Arm (CVE-2026-109618, CVE-2026-109619)
+id: 7da8e8b0-aa89-4efc-aa45-e57377b2acfa
+status: test
+description: |
+  Detects the memory exhaustion "arm" stage of CVE-2026-109618 and
+  CVE-2026-109619 ("php2shell") in the PHP error log. Exploitation
+  first forces the PHP worker to hit its memory limit during request
+  initialisation or cleanup, before any application script runs. That
+  produces a fatal error of the form "PHP Fatal error: Allowed memory
+  size of N bytes exhausted (tried to allocate N bytes) in Unknown on
+  line 0". The decisive token is "in Unknown on line 0": a genuine
+  application memory exhaustion names the script file that ran out of
+  memory, while the exploit's fatal is raised outside any script.
+  Public detection guidance rates this the highest precision signal
+  for these CVEs because it needs no request body logging and appears
+  on every affected SAPI, including Apache with mod_php, PHP-FPM,
+  php-cgi, FrankenPHP and LiteSpeed. A related session warning,
+  "Failed to decode session object", is reported in the same stage
+  but is not required here, because reporting differs by stack.
+  Affected PHP branches are 8.2 before 8.2.35, 8.3 before 8.3.36,
+  8.4 before 8.4.27 and 8.5 before 8.5.12. Fixed in PHP 8.5.12,
+  8.4.27, 8.3.36 and 8.2.35.
+references:
+  - https://www.cisa.gov/news-events/alerts/2026/10/21/critical-vulnerabilities-php-require-immediate-patching
+  - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-109618
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-109619
+author: Byoungwook Park
+date: 2026/12/02
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - cve.2026-109618
+  - cve.2026-109619
+logsource:
+  product: php
+  service: error
+detection:
+  selection_memory:
+    Message|contains:
+      - 'Allowed memory size of'
+  selection_exhausted:
+    Message|contains:
+      - 'exhausted'
+  selection_unknown:
+    Message|contains:
+      - 'in Unknown on line 0'
+  condition: selection_memory and selection_exhausted and selection_unknown
+falsepositives:
+  - Rare. A memory limit fatal raised during request startup by a broken extension or a malformed auto_prepend_file can also report "Unknown on line 0". Treat a single isolated event as a strong lead rather than proof, and treat repeated events, or an event near a matching web request or a PHP worker spawning a shell, as exploitation until cleared.
+  - The exact log line differs by stack: PHP-FPM prefixes pool and child messages, and Apache may log the same fatal in the virtual host error log. The three required tokens survive those wrappers, but confirm your error log destination actually receives PHP fatals before relying on this rule.
+level: high

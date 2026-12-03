@@ -2,6 +2,13 @@
 
 Weekly threat-to-detection packs: actively exploited threats (CISA KEV) turned into validated detection content — Sigma rules with Microsoft Sentinel (KQL) and Rapid7 InsightIDR (LEQL) conversions, IOCs with confidence and TTL, and mitigation guidance.
 
+## Packs
+
+| Pack | Date | Threat | CVEs |
+|---|---|---|---|
+| [Pack 02 — php2shell](packs/2026-12-02-pack-02-php2shell/) | 2026-12-02 | Unauthenticated RCE in the PHP engine | CVE-2026-109618, CVE-2026-109619 |
+| [Pack 01 — GeoServer](packs/2026-12-01-pack-01-geoserver/) | 2026-12-01 | WFS authorization bypass and XML injection chain | CVE-2026-129243, CVE-2026-120705 |
+
 ## What each weekly pack contains
 
 - **Threat brief** — what was added to the CISA KEV catalog this week, who it affects, and why it matters

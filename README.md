@@ -18,6 +18,13 @@ Weekly threat-to-detection packs: actively exploited threats (CISA KEV) turned i
 
 New packs are published weekly. Detection content is advisory — validate rules against your own log sources before deploying to production.
 
+## How these packs are different
+
+- **Selected, not scraped.** Every KEV addition is scored against a published [intake rubric](docs/intake-rubric.md) that asks whether a detection can change the outcome before patching finishes — not how severe the CVE sounds. What was rejected, and why, is part of the record.
+- **Tested, with receipts.** Every pack ships a synthetic test set with expected results and a Validation section in its brief stating what was tested and what has not been tested yet. Rules stay marked `test` until they have earned `stable` in a real workspace.
+- **Built to deploy, not just to read.** Rules are structured per log source, conversions state their field mapping, and IOCs carry a confidence level and an expiry — indicators on shared infrastructure are marked hunt-only rather than handed to you as a blocklist.
+- **Made to fit your environment.** Each brief opens with the exact products and versions it applies to, and the included test set doubles as a localization check: run it in your workspace and it shows you what to adjust. No client data is ever needed — the packs are built entirely from public sources.
+
 ## About the author
 
 **Byoungwook Park** — IT Security Analyst II (SOC / detection engineering), based in the US and working remotely.

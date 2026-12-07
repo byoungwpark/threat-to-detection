@@ -1,0 +1,27 @@
+Service Principal Sign-In From Unlisted Network
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma rule of
+the same name.
+Sigma source: sigma/aof_service_principal_signin_new_network.yml
+
+Log set and field mapping: run against the Microsoft Entra ID sign-in
+log set; see aof_auth_probing_base.leql, plus:
+  service_principal_id -> workload identity that signed in (empty for
+                          interactive user sign-ins)
+
+The known-network list is a DEPLOYMENT PARAMETER, exactly as in the
+Sigma rule: the ranges below are placeholders covering private address
+space only. Replace them with the CIDR ranges your tenant's service
+principals and vendors legitimately sign in from, built from at least
+30 days of sign-in history, before using this as an alert. One
+conversion note: the NOT IN form below relies on LEQL accepting CIDR
+ranges in an IN list for IP fields; verify it in your tenant. If your
+log set does not support it, keep the positive selection and apply the
+known-network exclusion as a saved filter or lookup instead. Until the
+list is real, run this as a tuning hunt, not an alert.
+
+--- LEQL query ---
+where(
+  result_type = 0
+  AND service_principal_id != ""
+  AND NOT source_ip IN [10.0.0.0/8, 192.168.0.0/16]
+)

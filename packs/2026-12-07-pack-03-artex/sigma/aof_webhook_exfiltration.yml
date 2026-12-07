@@ -1,0 +1,31 @@
+title: Server Egress to Webhook Test Services
+id: 549082d1-f14e-41f9-9eef-9946dcd95b95
+status: test
+description: |
+  Detects outbound connections to webhook test and request-inspection
+  services in proxy or DNS logs. FBI FLASH-20261113-001 documents ARTEX
+  operators sending command output to rotating webhook.site endpoints
+  during intrusions: these services are built for developers to inspect
+  HTTP requests, which also makes them a ready-made, disposable collection
+  point for stolen command output and small data payloads. Production
+  servers have almost no legitimate reason to call them.
+references:
+  - https://www.ic3.gov/CSA/2026/261113.pdf
+author: Byoungwook Park
+date: 2026/12/07
+tags:
+  - attack.exfiltration
+  - attack.t1048.003
+logsource:
+  category: proxy
+  definition: 'Forward proxy or DNS query logs with the destination host or domain'
+detection:
+  selection:
+    dst_host|endswith:
+      - 'webhook.site'
+      - 'requestbin.com'
+      - 'requestcatcher.com'
+  condition: selection
+falsepositives:
+  - Developers testing integrations from a server or build agent. Rare on production servers; verify the owning process or application before excluding, and prefer host-specific exclusions over destination-wide ones.
+level: high

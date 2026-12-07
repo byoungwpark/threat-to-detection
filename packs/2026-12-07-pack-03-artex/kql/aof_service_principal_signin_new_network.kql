@@ -1,0 +1,21 @@
+// Service Principal Sign-In From Unlisted Network
+// KQL (Microsoft Sentinel) conversion of the Sigma rule of the same name.
+// Sigma source: sigma/aof_service_principal_signin_new_network.yml
+//
+// Table: SigninLogs. A row is a service principal sign-in when
+// ServicePrincipalId is populated. ResultType 0 is success.
+//
+// The known-network list below is a DEPLOYMENT PARAMETER, exactly as in
+// the Sigma rule: the two ranges shipped here are placeholders covering
+// private address space only. Before enabling this as an alert, replace
+// them with the CIDR ranges your tenant's service principals and vendors
+// legitimately sign in from, built from at least 30 days of SigninLogs
+// history (start with: SigninLogs | where isnotempty(ServicePrincipalId)
+// | summarize by IPAddress). Until that list is real, run this as a
+// tuning hunt, not an alert.
+let KnownNetworks = dynamic(["10.0.0.0/8", "192.168.0.0/16"]);
+SigninLogs
+| where ResultType == 0
+| where isnotempty(ServicePrincipalId)
+| where not(ipv4_is_in_any_range(IPAddress, KnownNetworks))
+| project TimeGenerated, IPAddress, ServicePrincipalName, ServicePrincipalId, AppDisplayName, Location

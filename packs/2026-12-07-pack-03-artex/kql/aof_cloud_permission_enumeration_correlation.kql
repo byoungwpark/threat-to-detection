@@ -1,0 +1,30 @@
+// Agentic Offensive Framework Cloud Permission Enumeration Burst (Correlation)
+// KQL (Microsoft Sentinel) conversion of the Sigma correlation rule of
+// the same name. Sigma source:
+// sigma/aof_cloud_permission_enumeration_correlation.yml
+//
+// Applies the base rule's selection (Azure capability-check operations,
+// same AzureActivity mapping as aof_cloud_permission_check_base.kql),
+// then counts events per caller identity in 10 minute bins and returns
+// groups at or above the Sigma threshold (event_count >= 10 in 10m,
+// group-by Caller). DistinctOperations is reported alongside: the ARTEX
+// pattern mixes operation types (validation dry-runs plus blob writes
+// and deletes) while a single-purpose deployment job usually repeats
+// one. Review both numbers before escalating.
+//
+// Caveat: Sigma correlation counts a sliding window, this query counts
+// fixed 10 minute bins; a burst straddling a bin boundary can split
+// under the threshold in each bin. Threshold and window are tuning
+// starting points, and verified CI/CD identities belong on an allowlist.
+AzureActivity
+| where OperationNameValue endswith "MICROSOFT.RESOURCES/DEPLOYMENTS/VALIDATE/ACTION"
+     or OperationNameValue endswith "MICROSOFT.STORAGE/STORAGEACCOUNTS/BLOBSERVICES/CONTAINERS/BLOBS/WRITE"
+     or OperationNameValue endswith "MICROSOFT.STORAGE/STORAGEACCOUNTS/BLOBSERVICES/CONTAINERS/BLOBS/DELETE"
+| where ResultType =~ "Success"
+| summarize EventCount = count(),
+            DistinctOperations = dcount(OperationNameValue),
+            FirstSeen = min(TimeGenerated),
+            LastSeen = max(TimeGenerated)
+        by Caller, WindowStart = bin(TimeGenerated, 10m)
+| where EventCount >= 10
+| project FirstSeen, LastSeen, Caller, EventCount, DistinctOperations

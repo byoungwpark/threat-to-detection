@@ -1,0 +1,15 @@
+Web Request Not Found (Base)
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma base rule
+of the same name.
+Sigma source: sigma/aof_directory_fuzzing_base.yml
+
+Log set and field mapping: see the notes in
+aof_user_agent_markers.leql; the status field is the HTTP status code.
+
+Counting-only base for the fuzzing correlation. Never alert on this
+query alone.
+
+--- LEQL query ---
+where(
+  status = 404
+)

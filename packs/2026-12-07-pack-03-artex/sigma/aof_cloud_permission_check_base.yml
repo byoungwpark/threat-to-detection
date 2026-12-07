@@ -1,0 +1,37 @@
+title: Cloud Permission Capability Check (Base)
+id: aa8c4e43-ecbe-44b0-8fc6-97582bf6c94f
+name: aof_cloud_capability_check_base
+status: test
+description: |
+  Counting-only base rule for the agentic offensive framework cloud
+  permission enumeration correlation. It matches single Azure Activity log
+  events for the capability-check operations ARTEX agents run against
+  freshly obtained cloud credentials: ARM deployment validation dry-runs
+  and test blob writes and deletes, used to map effective permissions
+  (FBI FLASH-20261113-001). Individually these are legitimate deployment
+  operations; only their machine-speed repetition is suspicious. Never
+  alert on this base rule alone.
+references:
+  - https://www.ic3.gov/CSA/2026/261113.pdf
+  - https://www.ic3.gov/PSA/2026/PSA261205
+author: Byoungwook Park
+date: 2026/12/07
+tags:
+  - attack.discovery
+  - attack.t1526
+  - attack.t1069.003
+logsource:
+  product: azure
+  service: activitylogs
+  definition: 'Microsoft Azure Activity logs, as collected by Microsoft Sentinel (AzureActivity) or an equivalent export'
+detection:
+  selection:
+    OperationNameValue|endswith:
+      - 'MICROSOFT.RESOURCES/DEPLOYMENTS/VALIDATE/ACTION'
+      - 'MICROSOFT.STORAGE/STORAGEACCOUNTS/BLOBSERVICES/CONTAINERS/BLOBS/WRITE'
+      - 'MICROSOFT.STORAGE/STORAGEACCOUNTS/BLOBSERVICES/CONTAINERS/BLOBS/DELETE'
+    ResultType: 'Success'
+  condition: selection
+falsepositives:
+  - CI/CD pipelines and infrastructure-as-code runs perform deployment validation and blob operations as their normal function. This rule is a counting base only; the correlation adds the repetition threshold, and known deployment identities still belong on an allowlist.
+level: low

@@ -1,0 +1,25 @@
+// Server Egress to LLM API Endpoints
+// KQL (Microsoft Sentinel) conversion of the Sigma rule of the same name.
+// Sigma source: sigma/aof_server_egress_llm_apis.yml
+//
+// Table and field mapping: written against a proxy/DNS egress table with
+// Sigma-style fields, shown here as a custom table ProxyEgress_CL. Map
+// to your ingestion before use:
+//   dst_host_s  -> destination host or DNS query name
+//   src_ip_s    -> internal source address
+// Deploy this query against server-segment egress only (web servers,
+// application servers, cloud workloads). The Sigma selection is a
+// destination match; the server-segment restriction lives in which
+// sources feed this table or in a source filter you add for your
+// environment, exactly as the Sigma rule's description states.
+// endswith matching mirrors the Sigma |endswith modifier: it also
+// matches subdomains of the listed domains, and does not match lookalike
+// domains that merely contain the string.
+ProxyEgress_CL
+| where dst_host_s endswith "api.anthropic.com"
+     or dst_host_s endswith "api.deepseek.com"
+     or dst_host_s endswith "api.openai.com"
+     or dst_host_s endswith "open.bigmodel.cn"
+     or dst_host_s endswith "api.x.ai"
+     or dst_host_s endswith "xcai.pro"
+| project TimeGenerated, ComputerName, src_ip_s, dst_host_s

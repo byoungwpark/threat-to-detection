@@ -1,0 +1,17 @@
+case_id,TimeGenerated,ComputerName,src_ip,dst_host,expected_llm,expected_webhook,notes
+E01,2026-12-07T14:00:00Z,srv-web-01,192.0.2.30,api.deepseek.com,FIRE,NO FIRE,"Rule 5: LLM API, DeepSeek"
+E02,2026-12-07T14:01:00Z,srv-web-01,192.0.2.30,api.anthropic.com,FIRE,NO FIRE,"Rule 5: LLM API, Anthropic"
+E03,2026-12-07T14:02:00Z,srv-web-01,192.0.2.30,api.openai.com,FIRE,NO FIRE,"Rule 5: LLM API, OpenAI"
+E04,2026-12-07T14:03:00Z,srv-web-01,192.0.2.30,open.bigmodel.cn,FIRE,NO FIRE,"Rule 5: LLM API, BigModel"
+E05,2026-12-07T14:04:00Z,srv-web-01,192.0.2.30,api.x.ai,FIRE,NO FIRE,"Rule 5: LLM API, xAI"
+E06,2026-12-07T14:05:00Z,srv-web-01,192.0.2.30,xcai.pro,FIRE,NO FIRE,Rule 5: LLM reseller domain xcai.pro
+E07,2026-12-07T14:06:00Z,srv-web-01,192.0.2.30,eu.api.anthropic.com,FIRE,NO FIRE,Rule 5: subdomain ending in api.anthropic.com (endswith match)
+E08,2026-12-07T14:07:00Z,srv-web-01,192.0.2.30,api.openai.com.evil.example.com,NO FIRE,NO FIRE,Suffix anchoring: api.openai.com is not at the end of the host
+E09,2026-12-07T14:08:00Z,srv-web-01,192.0.2.30,chat.openai.com,NO FIRE,NO FIRE,chat.openai.com does not end with api.openai.com
+E10,2026-12-07T14:09:00Z,srv-web-01,192.0.2.30,www.google.com,NO FIRE,NO FIRE,Unrelated egress
+E11,2026-12-07T14:10:00Z,srv-web-01,192.0.2.30,webhook.site,NO FIRE,FIRE,Rule 6: webhook test service
+E12,2026-12-07T14:11:00Z,srv-web-01,192.0.2.30,a1b2c3.webhook.site,NO FIRE,FIRE,Rule 6: rotating webhook.site subdomain
+E13,2026-12-07T14:12:00Z,srv-web-01,192.0.2.30,requestbin.com,NO FIRE,FIRE,Rule 6: requestbin.com
+E14,2026-12-07T14:13:00Z,srv-web-01,192.0.2.30,requestcatcher.com,NO FIRE,FIRE,Rule 6: requestcatcher.com
+E15,2026-12-07T14:14:00Z,srv-web-01,192.0.2.30,webhook.site.evil.example.com,NO FIRE,NO FIRE,Suffix anchoring: webhook.site is not at the end of the host
+E16,2026-12-07T14:15:00Z,srv-web-01,192.0.2.30,webhook.example.com,NO FIRE,NO FIRE,"Internal webhook host, not a public test service"

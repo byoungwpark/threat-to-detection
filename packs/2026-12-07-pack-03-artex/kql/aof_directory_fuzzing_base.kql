@@ -1,0 +1,10 @@
+// Web Request Not Found (Base)
+// KQL (Microsoft Sentinel) conversion of the Sigma base rule of the same
+// name. Sigma source: sigma/aof_directory_fuzzing_base.yml
+//
+// Counting-only base for the fuzzing correlation. Same WebAccess_CL field
+// mapping as aof_user_agent_markers.kql; sc_status_d is the HTTP status
+// as an integer (W3CIISLog: scStatus). Never alert on this query alone.
+WebAccess_CL
+| where sc_status_d == 404
+| project TimeGenerated, ComputerName, c_ip_s, cs_uri_stem_s, cs_user_agent_s

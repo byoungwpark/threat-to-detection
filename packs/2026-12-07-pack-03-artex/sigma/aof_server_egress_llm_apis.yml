@@ -1,0 +1,40 @@
+title: Server Egress to LLM API Endpoints
+id: 167e3646-ed05-4ef6-995b-4d15bf675926
+status: test
+description: |
+  Detects outbound connections to public LLM API endpoints or known LLM
+  gateway/reseller domains in proxy or DNS logs. FBI FLASH-20261113-001
+  lists outbound API calls to api.anthropic.com, api.deepseek.com,
+  open.bigmodel.cn and api.x.ai as a network indicator of ARTEX activity:
+  the framework's agents are driven by an external LLM, so a compromised
+  server or web application under agent control must reach one of these
+  endpoints (or a self-hosted gateway/reseller such as CLIProxyAPI or New
+  API) to think. Deploy this rule on server-segment egress (web servers,
+  application servers, cloud workloads), not on user workstation segments,
+  where LLM use may be legitimate.
+references:
+  - https://www.ic3.gov/CSA/2026/261113.pdf
+  - https://www.ic3.gov/PSA/2026/PSA261205
+author: Byoungwook Park
+date: 2026/12/07
+tags:
+  - attack.command_and_control
+  - attack.t1071.001
+logsource:
+  category: proxy
+  definition: 'Forward proxy or DNS query logs with the destination host or domain, ideally segmented so server and workload egress can be selected separately from workstation egress'
+detection:
+  selection_llm_apis:
+    dst_host|endswith:
+      - 'api.anthropic.com'
+      - 'api.deepseek.com'
+      - 'api.openai.com'
+      - 'open.bigmodel.cn'
+      - 'api.x.ai'
+  selection_llm_reseller:
+    dst_host|endswith: 'xcai.pro'
+  condition: 1 of selection_*
+falsepositives:
+  - Sanctioned AI features or development work running on servers. Allowlist the specific host and destination pair after verifying the owning application; do not allowlist a destination for all servers.
+  - LLM gateway software (CLIProxyAPI, New API) run deliberately by the organization will surface through its reseller or upstream domains; verify ownership before excluding.
+level: high

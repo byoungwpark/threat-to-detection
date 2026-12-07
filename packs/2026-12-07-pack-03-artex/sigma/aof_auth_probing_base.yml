@@ -1,0 +1,29 @@
+title: Failed Sign-In (Base)
+id: dc5ce5d3-d6a0-4689-a9b6-786640531d1e
+name: aof_failed_signin_base
+status: test
+description: |
+  Counting-only base rule for the agentic offensive framework authentication
+  probing correlation. It matches single failed sign-ins in Microsoft Entra
+  ID sign-in logs. Failed sign-ins are constant background noise; this rule
+  exists only so the correlation rule can count how many distinct accounts
+  one source touches in a short window. Never alert on this base rule alone.
+references:
+  - https://www.ic3.gov/CSA/2026/261113.pdf
+  - https://www.ic3.gov/PSA/2026/PSA261205
+author: Byoungwook Park
+date: 2026/12/07
+tags:
+  - attack.credential_access
+  - attack.t1110.003
+logsource:
+  product: azure
+  service: signinlogs
+  definition: 'Microsoft Entra ID sign-in logs (interactive and non-interactive), as collected by Microsoft Sentinel or an equivalent export'
+detection:
+  selection:
+    ResultType|ne: 0
+  condition: selection
+falsepositives:
+  - All failed sign-ins match by design. This rule is a counting base only and must never alert by itself.
+level: low

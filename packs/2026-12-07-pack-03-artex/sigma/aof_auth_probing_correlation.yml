@@ -1,0 +1,36 @@
+title: Agentic Offensive Framework Authentication Probing Across Many Accounts
+id: 55984a0b-b3f7-4ea3-9051-21db6fab7ce3
+status: test
+description: |
+  Correlation over the failed sign-in base rule. Fires when one source IP
+  fails sign-ins against at least 10 distinct accounts within 10 minutes,
+  the shape of the automated credential testing FBI PSA I-120526-PSA
+  documents for agentic offensive frameworks: password spraying through
+  proxy networks and scripted authentication checks against ADFS, Azure AD /
+  B2C and Exchange/EWS login flows, with iterative, incremental changes
+  between attempts. Counting distinct accounts, not raw failures, separates
+  spraying (many accounts, few tries each) from one user mistyping a
+  password.
+references:
+  - https://www.ic3.gov/CSA/2026/261113.pdf
+  - https://www.ic3.gov/PSA/2026/PSA261205
+author: Byoungwook Park
+date: 2026/12/07
+tags:
+  - attack.credential_access
+  - attack.t1110.003
+  - attack.t1110.001
+correlation:
+  type: value_count
+  rules:
+    - aof_failed_signin_base
+  group-by:
+    - IPAddress
+  timespan: 10m
+  condition:
+    field: UserPrincipalName
+    gte: 10
+falsepositives:
+  - A NAT gateway, VPN egress or shared proxy fronting many real users can aggregate unrelated failures under one source IP. Check the accounts involved for a pattern (sequential, alphabetical or list-like) before escalating.
+  - Federated or legacy protocol misconfigurations can spray failures across accounts from one server IP; allowlist known federation servers after verification.
+level: medium

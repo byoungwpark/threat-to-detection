@@ -1,0 +1,15 @@
+Server Egress to Webhook Test Services
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma rule of
+the same name.
+Sigma source: sigma/aof_webhook_exfiltration.yml
+
+Log set and field mapping: see the notes in
+aof_server_egress_llm_apis.leql. Anchored regular expressions express
+the Sigma |endswith modifier.
+
+--- LEQL query ---
+where(
+  destination = /webhook\.site$/
+  OR destination = /requestbin\.com$/
+  OR destination = /requestcatcher\.com$/
+)

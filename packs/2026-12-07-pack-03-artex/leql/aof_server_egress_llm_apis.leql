@@ -1,0 +1,27 @@
+Server Egress to LLM API Endpoints
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma rule of
+the same name.
+Sigma source: sigma/aof_server_egress_llm_apis.yml
+
+Log set and field mapping: run against the forward proxy or DNS query
+log set, restricted to server-segment egress (web servers, application
+servers, cloud workloads) — the Sigma selection is a destination
+match, and the server-segment restriction is applied by the log set or
+saved search you run it in, exactly as the Sigma rule's description
+states. Map the field names to your event source parser before use:
+  destination -> destination host or DNS query name
+  source_ip   -> internal source address
+LEQL has no endswith operator; the Sigma |endswith modifier is
+expressed with anchored regular expressions, which also match
+subdomains of the listed domains and do not match lookalike domains
+that merely contain the string.
+
+--- LEQL query ---
+where(
+  destination = /api\.anthropic\.com$/
+  OR destination = /api\.deepseek\.com$/
+  OR destination = /api\.openai\.com$/
+  OR destination = /open\.bigmodel\.cn$/
+  OR destination = /api\.x\.ai$/
+  OR destination = /xcai\.pro$/
+)

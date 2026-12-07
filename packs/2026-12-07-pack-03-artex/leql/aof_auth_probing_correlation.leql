@@ -1,0 +1,22 @@
+Agentic Offensive Framework Authentication Probing Across Many Accounts (Correlation)
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma
+correlation rule of the same name.
+Sigma source: sigma/aof_auth_probing_correlation.yml
+
+Log set and field mapping: see the notes in aof_auth_probing_base.leql.
+
+The Sigma correlation counts DISTINCT accounts per source
+(value_count of UserPrincipalName >= 10 in 10m, group-by IPAddress).
+LEQL has no distinct-count aggregation in a single groupby, so this
+query groups by source and account instead: each returned group is one
+account touched by one source. The correlation is applied where the
+query is used as an alert or dashboard: a source with 10 or more
+account groups inside a 10 minute window is the spraying pattern.
+Counting distinct accounts, not raw failures, is what separates
+spraying from one user mistyping a password.
+
+--- LEQL query ---
+where(
+  result_type != 0
+)
+| groupby(source_ip, user_principal_name) calculate(count)

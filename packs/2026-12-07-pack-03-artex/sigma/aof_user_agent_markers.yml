@@ -1,0 +1,41 @@
+title: Agentic Offensive Framework User-Agent Markers
+id: 8573f7b7-5453-4a7b-94f6-0d213295ffbd
+status: test
+description: |
+  Detects HTTP requests whose User-Agent carries markers of agentic offensive
+  frameworks (AOFs) such as ARTEX, named in FBI FLASH-20261113-001 and PSA
+  I-120526-PSA. The PSA documents user agents containing "artex" (for example
+  "artex-auth-pentest") and spoofed user agents combining benign security
+  keywords such as "authorized" and "security-scan" with automation traits.
+  These frameworks also have legitimate penetration-testing users, so a hit
+  means "verify this testing was authorized", not automatic compromise.
+references:
+  - https://www.ic3.gov/CSA/2026/261113.pdf
+  - https://www.ic3.gov/PSA/2026/PSA261205
+author: Byoungwook Park
+date: 2026/12/07
+tags:
+  - attack.reconnaissance
+  - attack.t1595
+  - attack.initial_access
+  - attack.t1190
+logsource:
+  category: webserver
+  definition: 'Web access logs with request method, URI, status and User-Agent (for example IIS, Apache, nginx or a WAF/CDN log)'
+detection:
+  selection_ua_artex:
+    cs_User_Agent|contains: 'artex'
+  selection_ua_framework_names:
+    cs_User_Agent|contains:
+      - 'pentagi'
+      - 'hexstrike'
+  selection_ua_spoof_keywords:
+    cs_User_Agent|contains:
+      - 'security-scan'
+      - 'auth-pentest'
+      - 'authorized-pentest'
+  condition: 1 of selection_*
+falsepositives:
+  - Authorized penetration tests or red-team exercises running ARTEX or a sibling framework against in-scope systems. Confirm against the testing calendar and scope before escalating.
+  - Security vendor scanners whose user agents legitimately contain the keyword markers.
+level: high

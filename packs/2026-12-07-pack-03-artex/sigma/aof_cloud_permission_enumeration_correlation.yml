@@ -1,0 +1,33 @@
+title: Agentic Offensive Framework Cloud Permission Enumeration Burst
+id: a6dafd46-b3e0-4c13-91d1-9a63efec3a60
+status: test
+description: |
+  Correlation over the cloud capability-check base rule. Fires when one
+  caller identity produces at least 10 capability-check events (ARM
+  deployment validation dry-runs, test blob writes or deletes) within
+  10 minutes. FBI FLASH-20261113-001 describes ARTEX agents mapping the
+  effective permissions of obtained Azure credentials with sub-second
+  capability checks; a human administrator or a normal deployment pipeline
+  does not validate permissions at that tempo, across that mix of
+  operations, from one identity. The threshold is a tuning starting point.
+references:
+  - https://www.ic3.gov/CSA/2026/261113.pdf
+  - https://www.ic3.gov/PSA/2026/PSA261205
+author: Byoungwook Park
+date: 2026/12/07
+tags:
+  - attack.discovery
+  - attack.t1526
+  - attack.t1069.003
+correlation:
+  type: event_count
+  rules:
+    - aof_cloud_capability_check_base
+  group-by:
+    - Caller
+  timespan: 10m
+  condition:
+    gte: 10
+falsepositives:
+  - Burst deployments from CI/CD or a first-run infrastructure-as-code apply can cross the threshold once. Allowlist verified deployment identities; a new identity crossing the threshold is exactly what this rule exists to catch.
+level: medium

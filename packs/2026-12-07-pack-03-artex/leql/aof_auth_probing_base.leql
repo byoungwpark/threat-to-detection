@@ -1,0 +1,18 @@
+Failed Sign-In (Base)
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma base rule
+of the same name.
+Sigma source: sigma/aof_auth_probing_base.yml
+
+Log set and field mapping: run against the Microsoft Entra ID sign-in
+log set. Map the field names to your event source parser before use:
+  result_type         -> numeric sign-in result code (0 = success)
+  user_principal_name -> account that attempted the sign-in
+  source_ip           -> source IP address
+
+Counting-only base for the authentication probing correlation. Never
+alert on this query alone.
+
+--- LEQL query ---
+where(
+  result_type != 0
+)

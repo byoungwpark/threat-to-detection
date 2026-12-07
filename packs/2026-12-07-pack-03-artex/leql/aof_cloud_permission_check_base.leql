@@ -1,0 +1,26 @@
+Cloud Permission Capability Check (Base)
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma base rule
+of the same name.
+Sigma source: sigma/aof_cloud_permission_check_base.yml
+
+Log set and field mapping: run against the Microsoft Azure Activity
+log set. Map the field names to your event source parser before use:
+  operation -> Azure operation name (normalized to uppercase in the
+               Sigma rule's source data; if your parser preserves the
+               original mixed case, the regular expressions below are
+               case-insensitive and still match)
+  result    -> operation result (Success)
+  caller    -> identity that performed the operation
+
+Counting-only base for the permission enumeration correlation. Never
+alert on this query alone.
+
+--- LEQL query ---
+where(
+  (
+    operation = /MICROSOFT\.RESOURCES\/DEPLOYMENTS\/VALIDATE\/ACTION$/i
+    OR operation = /MICROSOFT\.STORAGE\/STORAGEACCOUNTS\/BLOBSERVICES\/CONTAINERS\/BLOBS\/WRITE$/i
+    OR operation = /MICROSOFT\.STORAGE\/STORAGEACCOUNTS\/BLOBSERVICES\/CONTAINERS\/BLOBS\/DELETE$/i
+  )
+  AND result = "Success"
+)

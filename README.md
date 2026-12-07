@@ -6,6 +6,7 @@ Weekly threat-to-detection packs: actively exploited threats (CISA KEV) turned i
 
 | Pack | Date | Threat | CVEs |
 |---|---|---|---|
+| [Pack 03 — ARTEX / agentic offensive frameworks](packs/2026-12-07-pack-03-artex/) | 2026-12-07 | Detecting AI-driven intrusion behavior (ARTEX, Cairn, PentAGI, HexStrike, Cyber Strike AI) | FBI FLASH-20261113-001, PSA I-120526-PSA (no CVE) |
 | [Pack 02 — php2shell](packs/2026-12-02-pack-02-php2shell/) | 2026-12-02 | Unauthenticated RCE in the PHP engine | CVE-2026-109618, CVE-2026-109619 |
 | [Pack 01 — GeoServer](packs/2026-12-01-pack-01-geoserver/) | 2026-12-01 | WFS authorization bypass and XML injection chain | CVE-2026-129243, CVE-2026-120705 |
 

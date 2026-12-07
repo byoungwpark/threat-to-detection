@@ -1,0 +1,30 @@
+Agentic Offensive Framework Cloud Permission Enumeration Burst (Correlation)
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma
+correlation rule of the same name.
+Sigma source: sigma/aof_cloud_permission_enumeration_correlation.yml
+
+Log set and field mapping: see the notes in
+aof_cloud_permission_check_base.leql.
+
+This query applies the base rule's selection, then groups by caller
+identity and counts events, mirroring the Sigma correlation rule
+(event_count >= 10 in 10m, group-by Caller). LEQL returns the counts
+per group; the threshold itself is applied where the query is used as
+an alert: alert when a caller's count reaches 10 inside a 10 minute
+window. Unlike the KQL conversion, LEQL cannot add a distinct-operation
+count in the same query; to check whether a burst mixes operation
+types (the ARTEX pattern) or repeats one (a deployment job), run a
+second grouping by operation for the same caller and compare.
+Threshold and window are tuning starting points, and verified CI/CD
+identities belong on an allowlist.
+
+--- LEQL query ---
+where(
+  (
+    operation = /MICROSOFT\.RESOURCES\/DEPLOYMENTS\/VALIDATE\/ACTION$/i
+    OR operation = /MICROSOFT\.STORAGE\/STORAGEACCOUNTS\/BLOBSERVICES\/CONTAINERS\/BLOBS\/WRITE$/i
+    OR operation = /MICROSOFT\.STORAGE\/STORAGEACCOUNTS\/BLOBSERVICES\/CONTAINERS\/BLOBS\/DELETE$/i
+  )
+  AND result = "Success"
+)
+| groupby(caller) calculate(count)

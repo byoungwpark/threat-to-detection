@@ -1,0 +1,23 @@
+Agentic Offensive Framework User-Agent Markers
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma rule of the
+same name.
+Sigma source: sigma/aof_user_agent_markers.yml
+
+Log set and field mapping: run against the web access, WAF or reverse
+proxy log set. Field names below follow the Sigma webserver naming used
+across this pack. Map them to your event source parser before use:
+  user_agent -> user agent
+  source_ip  -> client IP
+  url        -> requested URI stem
+LEQL ICONTAINS is case-insensitive, matching the Sigma contains
+modifier.
+
+--- LEQL query ---
+where(
+  user_agent ICONTAINS "artex"
+  OR user_agent ICONTAINS "pentagi"
+  OR user_agent ICONTAINS "hexstrike"
+  OR user_agent ICONTAINS "security-scan"
+  OR user_agent ICONTAINS "auth-pentest"
+  OR user_agent ICONTAINS "authorized-pentest"
+)

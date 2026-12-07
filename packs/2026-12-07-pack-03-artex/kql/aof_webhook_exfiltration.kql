@@ -1,0 +1,13 @@
+// Server Egress to Webhook Test Services
+// KQL (Microsoft Sentinel) conversion of the Sigma rule of the same name.
+// Sigma source: sigma/aof_webhook_exfiltration.yml
+//
+// Same ProxyEgress_CL table and field mapping as
+// aof_server_egress_llm_apis.kql. endswith matching mirrors the Sigma
+// |endswith modifier (subdomains match; lookalike domains containing
+// the string do not).
+ProxyEgress_CL
+| where dst_host_s endswith "webhook.site"
+     or dst_host_s endswith "requestbin.com"
+     or dst_host_s endswith "requestcatcher.com"
+| project TimeGenerated, ComputerName, src_ip_s, dst_host_s

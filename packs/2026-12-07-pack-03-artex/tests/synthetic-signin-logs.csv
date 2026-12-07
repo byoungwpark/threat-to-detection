@@ -1,0 +1,29 @@
+case_id,TimeGenerated,IPAddress,UserPrincipalName,ResultType,ServicePrincipalId,expected_base,expected_probing_correlation,expected_service_principal,notes
+A01,2026-12-07T14:00:00Z,198.51.100.10,user01@example.org,50074,,FIRE,FIRE,NO FIRE,Rule 3 correlation: 10 distinct accounts from one source in 10 min
+A02,2026-12-07T14:01:00Z,198.51.100.10,user02@example.org,50074,,FIRE,FIRE,NO FIRE,Rule 3 correlation: 10 distinct accounts from one source in 10 min
+A03,2026-12-07T14:02:00Z,198.51.100.10,user03@example.org,50074,,FIRE,FIRE,NO FIRE,Rule 3 correlation: 10 distinct accounts from one source in 10 min
+A04,2026-12-07T14:03:00Z,198.51.100.10,user04@example.org,50074,,FIRE,FIRE,NO FIRE,Rule 3 correlation: 10 distinct accounts from one source in 10 min
+A05,2026-12-07T14:04:00Z,198.51.100.10,user05@example.org,50074,,FIRE,FIRE,NO FIRE,Rule 3 correlation: 10 distinct accounts from one source in 10 min
+A06,2026-12-07T14:05:00Z,198.51.100.10,user06@example.org,50074,,FIRE,FIRE,NO FIRE,Rule 3 correlation: 10 distinct accounts from one source in 10 min
+A07,2026-12-07T14:06:00Z,198.51.100.10,user07@example.org,50074,,FIRE,FIRE,NO FIRE,Rule 3 correlation: 10 distinct accounts from one source in 10 min
+A08,2026-12-07T14:07:00Z,198.51.100.10,user08@example.org,50074,,FIRE,FIRE,NO FIRE,Rule 3 correlation: 10 distinct accounts from one source in 10 min
+A09,2026-12-07T14:08:00Z,198.51.100.10,user09@example.org,50074,,FIRE,FIRE,NO FIRE,Rule 3 correlation: 10 distinct accounts from one source in 10 min
+A10,2026-12-07T14:09:00Z,198.51.100.10,user10@example.org,50074,,FIRE,FIRE,NO FIRE,Rule 3 correlation: 10 distinct accounts from one source in 10 min
+A11,2026-12-07T14:20:00Z,198.51.100.11,staff01@example.org,50074,,FIRE,NO FIRE,NO FIRE,"Sub-threshold: 9 distinct accounts, correlation stays silent"
+A12,2026-12-07T14:21:00Z,198.51.100.11,staff02@example.org,50074,,FIRE,NO FIRE,NO FIRE,"Sub-threshold: 9 distinct accounts, correlation stays silent"
+A13,2026-12-07T14:22:00Z,198.51.100.11,staff03@example.org,50074,,FIRE,NO FIRE,NO FIRE,"Sub-threshold: 9 distinct accounts, correlation stays silent"
+A14,2026-12-07T14:23:00Z,198.51.100.11,staff04@example.org,50074,,FIRE,NO FIRE,NO FIRE,"Sub-threshold: 9 distinct accounts, correlation stays silent"
+A15,2026-12-07T14:24:00Z,198.51.100.11,staff05@example.org,50074,,FIRE,NO FIRE,NO FIRE,"Sub-threshold: 9 distinct accounts, correlation stays silent"
+A16,2026-12-07T14:25:00Z,198.51.100.11,staff06@example.org,50074,,FIRE,NO FIRE,NO FIRE,"Sub-threshold: 9 distinct accounts, correlation stays silent"
+A17,2026-12-07T14:26:00Z,198.51.100.11,staff07@example.org,50074,,FIRE,NO FIRE,NO FIRE,"Sub-threshold: 9 distinct accounts, correlation stays silent"
+A18,2026-12-07T14:27:00Z,198.51.100.11,staff08@example.org,50074,,FIRE,NO FIRE,NO FIRE,"Sub-threshold: 9 distinct accounts, correlation stays silent"
+A19,2026-12-07T14:28:00Z,198.51.100.11,staff09@example.org,50074,,FIRE,NO FIRE,NO FIRE,"Sub-threshold: 9 distinct accounts, correlation stays silent"
+A20,2026-12-07T14:40:00Z,198.51.100.12,alice@example.org,50074,,FIRE,NO FIRE,NO FIRE,"One user mistyping 3 times: distinct-account count is 1, so no spraying signal"
+A21,2026-12-07T14:41:00Z,198.51.100.12,alice@example.org,50074,,FIRE,NO FIRE,NO FIRE,"One user mistyping 3 times: distinct-account count is 1, so no spraying signal"
+A22,2026-12-07T14:42:00Z,198.51.100.12,alice@example.org,50074,,FIRE,NO FIRE,NO FIRE,"One user mistyping 3 times: distinct-account count is 1, so no spraying signal"
+A23,2026-12-07T14:50:00Z,198.51.100.13,bob@example.org,0,,NO FIRE,NO FIRE,NO FIRE,Successful sign-in: base needs a failure
+A24,2026-12-07T14:51:00Z,203.0.113.20,,0,11111111-2222-3333-4444-555555555555,NO FIRE,NO FIRE,FIRE,Rule 4: service principal success from an unlisted network (203.0.113.0/24)
+A25,2026-12-07T14:52:00Z,10.20.30.40,,0,11111111-2222-3333-4444-555555555555,NO FIRE,NO FIRE,NO FIRE,"Rule 4: SP success from 10.0.0.0/8, on the placeholder known-network list"
+A26,2026-12-07T14:53:00Z,192.168.1.50,,0,11111111-2222-3333-4444-555555555555,NO FIRE,NO FIRE,NO FIRE,"Rule 4: SP success from 192.168.0.0/16, on the placeholder known-network list"
+A27,2026-12-07T14:54:00Z,203.0.113.21,,50074,11111111-2222-3333-4444-555555555555,FIRE,NO FIRE,NO FIRE,"Cross-fire: failed SP sign-in fires the failed-signin base, but Rule 4 needs a success"
+A28,2026-12-07T14:55:00Z,203.0.113.22,carol@example.org,0,,NO FIRE,NO FIRE,NO FIRE,"Normal user success from an external IP: no service principal, Rule 4 stays silent"

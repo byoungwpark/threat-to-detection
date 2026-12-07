@@ -1,0 +1,20 @@
+// Agentic Offensive Framework User-Agent Markers
+// KQL (Microsoft Sentinel) conversion of the Sigma rule of the same name.
+// Sigma source: sigma/aof_user_agent_markers.yml
+//
+// Table and field mapping: written against a web access log table with
+// Sigma-style fields, shown here as a custom table WebAccess_CL. Map to
+// your ingestion before use:
+//   cs_user_agent_s -> user agent   (W3CIISLog: csUserAgent)
+//   c_ip_s          -> client IP    (W3CIISLog: cIP)
+// KQL "contains" is case-insensitive by default in these comparisons
+// (contains_cs would be case-sensitive); the Sigma contains modifier is
+// also case-insensitive, so the semantics match.
+WebAccess_CL
+| where cs_user_agent_s contains "artex"
+     or cs_user_agent_s contains "pentagi"
+     or cs_user_agent_s contains "hexstrike"
+     or cs_user_agent_s contains "security-scan"
+     or cs_user_agent_s contains "auth-pentest"
+     or cs_user_agent_s contains "authorized-pentest"
+| project TimeGenerated, ComputerName, c_ip_s, cs_method_s, cs_uri_stem_s, cs_user_agent_s

@@ -1,0 +1,24 @@
+Agentic Offensive Framework Directory Fuzzing Burst (Correlation)
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma
+correlation rule of the same name.
+Sigma source: sigma/aof_directory_fuzzing_correlation.yml
+
+Log set and field mapping: see the notes in
+aof_directory_fuzzing_base.leql.
+
+This query applies the base rule's selection, then groups by source
+address and host and counts events, mirroring the Sigma correlation
+rule (event_count >= 100 in 5m, group-by c-ip and ComputerName). LEQL
+returns the counts per group; the threshold itself is applied where
+the query is used as an alert: alert when a group's count reaches 100
+inside a 5 minute window. Unlike the KQL conversion, LEQL cannot add a
+distinct-path count in the same query; to separate true enumeration
+(many different paths) from one broken link requested repeatedly, run
+a second grouping by url for the same source and compare. Threshold
+and window are tuning starting points.
+
+--- LEQL query ---
+where(
+  status = 404
+)
+| groupby(source_ip, host) calculate(count)

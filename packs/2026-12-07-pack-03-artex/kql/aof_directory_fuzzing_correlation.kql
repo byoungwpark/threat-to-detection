@@ -1,0 +1,29 @@
+// Agentic Offensive Framework Directory Fuzzing Burst (Correlation)
+// KQL (Microsoft Sentinel) conversion of the Sigma correlation rule of
+// the same name. Sigma source: sigma/aof_directory_fuzzing_correlation.yml
+//
+// Applies the base rule's selection (HTTP 404, same WebAccess_CL mapping
+// as aof_directory_fuzzing_base.kql), then counts events per source
+// address and host in 5 minute bins and returns groups at or above the
+// Sigma threshold (event_count >= 100 in 5m, group-by c-ip and
+// ComputerName). This conversion adds one refinement the Sigma event
+// count cannot express: DistinctPaths, the number of different URI stems
+// in the burst. True enumeration touches many different paths; a single
+// broken link requested 100 times has DistinctPaths near 1. Review both
+// numbers before escalating; do not filter on DistinctPaths until you
+// have measured your own traffic.
+//
+// Caveat, same as the other correlation conversions in this repo: Sigma
+// correlation counts a sliding window, this query counts fixed 5 minute
+// bins, and a burst straddling a bin boundary can split under the
+// threshold in each bin. Threshold and window are tuning starting
+// points.
+WebAccess_CL
+| where sc_status_d == 404
+| summarize EventCount = count(),
+            DistinctPaths = dcount(cs_uri_stem_s),
+            FirstSeen = min(TimeGenerated),
+            LastSeen = max(TimeGenerated)
+        by c_ip_s, ComputerName, WindowStart = bin(TimeGenerated, 5m)
+| where EventCount >= 100
+| project FirstSeen, LastSeen, ComputerName, c_ip_s, EventCount, DistinctPaths

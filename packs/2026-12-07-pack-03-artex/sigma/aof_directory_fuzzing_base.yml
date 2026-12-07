@@ -1,0 +1,30 @@
+title: Web Request Not Found (Base)
+id: 466ab607-ea51-4dbb-9613-69793cde368b
+name: aof_web_not_found_base
+status: test
+description: |
+  Counting-only base rule for the agentic offensive framework directory
+  fuzzing correlation. It matches single HTTP requests answered 404. On its
+  own this is normal internet background noise; it exists only so the
+  correlation rule can count bursts per source. FBI FLASH-20261113-001
+  documents ARTEX fuzzing web directories across 500+ requests and running
+  sequential enumeration against login and search endpoints. Never alert on
+  this base rule alone.
+references:
+  - https://www.ic3.gov/CSA/2026/261113.pdf
+  - https://www.ic3.gov/PSA/2026/PSA261205
+author: Byoungwook Park
+date: 2026/12/07
+tags:
+  - attack.reconnaissance
+  - attack.t1595.002
+logsource:
+  category: webserver
+  definition: 'Web access logs with source IP, URI and HTTP status (for example IIS, Apache, nginx or a WAF/CDN log)'
+detection:
+  selection:
+    sc_status: 404
+  condition: selection
+falsepositives:
+  - Legitimate broken links, crawlers and misconfigured clients generate 404s constantly. This rule is a counting base only and must never alert by itself.
+level: low

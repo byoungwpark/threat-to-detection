@@ -1,0 +1,11 @@
+// Failed Sign-In (Base)
+// KQL (Microsoft Sentinel) conversion of the Sigma base rule of the same
+// name. Sigma source: sigma/aof_auth_probing_base.yml
+//
+// Table: SigninLogs (Microsoft Entra ID sign-ins, built-in Sentinel
+// table). ResultType is the numeric sign-in result code; 0 is success,
+// anything else is a failure. Counting-only base for the authentication
+// probing correlation. Never alert on this query alone.
+SigninLogs
+| where ResultType != 0
+| project TimeGenerated, IPAddress, UserPrincipalName, AppDisplayName, ResultType, ResultDescription

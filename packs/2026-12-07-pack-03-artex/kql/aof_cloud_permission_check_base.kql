@@ -1,0 +1,16 @@
+// Cloud Permission Capability Check (Base)
+// KQL (Microsoft Sentinel) conversion of the Sigma base rule of the same
+// name. Sigma source: sigma/aof_cloud_permission_check_base.yml
+//
+// Table: AzureActivity (built-in Sentinel table). OperationNameValue in
+// AzureActivity is uppercase, matching the Sigma selection values; the
+// Sigma rule uses |endswith, this query uses endswith on the same
+// suffixes. ResultType is the string "Success". Counting-only base for
+// the permission enumeration correlation. Never alert on this query
+// alone.
+AzureActivity
+| where OperationNameValue endswith "MICROSOFT.RESOURCES/DEPLOYMENTS/VALIDATE/ACTION"
+     or OperationNameValue endswith "MICROSOFT.STORAGE/STORAGEACCOUNTS/BLOBSERVICES/CONTAINERS/BLOBS/WRITE"
+     or OperationNameValue endswith "MICROSOFT.STORAGE/STORAGEACCOUNTS/BLOBSERVICES/CONTAINERS/BLOBS/DELETE"
+| where ResultType =~ "Success"
+| project TimeGenerated, Caller, OperationNameValue, ResourceGroup, ResourceId

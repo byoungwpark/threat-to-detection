@@ -1,0 +1,14 @@
+// NemesIIS Writable-Directory Probe File zz_probe.txt Created
+// KQL (Microsoft Sentinel) conversion of the Sigma rule of the same name.
+// Sigma source: sigma/nemesiis_zz_probe_file_creation.yml
+//
+// Table: DeviceFileEvents (Microsoft Defender for Endpoint, via the
+// Defender connector). Sigma selects on the full target path suffix
+// (TargetFilename endswith \zz_probe.txt) with no folder restriction;
+// on Defender data the equivalent is the FileName column, with
+// FolderPath projected for context and deliberately not filtered —
+// the Sigma rule fires on the file name in any folder, and so does
+// this query.
+DeviceFileEvents
+| where FileName =~ "zz_probe.txt"
+| project TimeGenerated, DeviceName, AccountName, InitiatingProcessFileName, InitiatingProcessCommandLine, FolderPath, FileName

@@ -1,0 +1,24 @@
+// NemesIIS Observed Validation and Staging Command Lines
+// KQL (Microsoft Sentinel) conversion of the Sigma rule of the same name.
+// Sigma source: sigma/nemesiis_observed_validation_commands.yml
+//
+// Same DeviceProcessEvents mapping as
+// nemesiis_w3wp_spawns_vb_compiler.kql. KQL "contains" is
+// case-insensitive, matching the Sigma contains modifier; Sigma's
+// contains|all selections become contains_all. The encoded-PowerShell
+// selection keeps its Sigma parent condition (w3wp.exe parent,
+// powershell.exe child); the probe, marker and cradle selections are
+// parent-agnostic in the Sigma rule and stay that way here.
+DeviceProcessEvents
+| where (ProcessCommandLine contains_all ("echo RCE:", "set /a"))
+     or (ProcessCommandLine contains_all ("echo HG", "whoami"))
+     or (InitiatingProcessFileName =~ "w3wp.exe"
+         and FileName =~ "powershell.exe"
+         and (ProcessCommandLine contains "-EncodedCommand"
+              or ProcessCommandLine contains "-enc "
+              or ProcessCommandLine contains "-ec "))
+     or (ProcessCommandLine contains_all ("iex", "irm("))
+     or ProcessCommandLine contains "'-f[char]47"
+     or ProcessCommandLine contains "-f [char]47"
+     or ProcessCommandLine contains "'-f[char] 47"
+| project TimeGenerated, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine

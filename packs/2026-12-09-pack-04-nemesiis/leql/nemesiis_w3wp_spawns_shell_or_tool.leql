@@ -1,0 +1,14 @@
+IIS Worker Process Spawns Shell, PowerShell or Recon Tool
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma rule of
+the same name.
+Sigma source: sigma/nemesiis_w3wp_spawns_shell_or_tool.yml
+
+Log set and field mapping: see the notes in
+nemesiis_w3wp_spawns_vb_compiler.leql. Anchored regular expressions
+express the Sigma path-suffix matches.
+
+--- LEQL query ---
+where(
+  parent_image = /\\w3wp\.exe$/i
+  AND image = /\\(cmd|powershell|pwsh|wscript|cscript|whoami|net|net1|nltest|systeminfo|ipconfig|curl|certutil)\.exe$/i
+)

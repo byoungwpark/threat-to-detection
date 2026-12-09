@@ -1,0 +1,54 @@
+title: IIS Worker Process Spawns Shell, PowerShell or Recon Tool
+id: 29e4e42d-26fa-4aaf-b295-5f6d28467e12
+name: nemesiis_w3wp_shell_spawn
+status: test
+description: |
+  Detects the IIS worker process (w3wp.exe) spawning a command shell,
+  PowerShell, a script host or a reconnaissance tool. Every public
+  analysis of NemesIIS (CVE-2026-142748) exploitation agrees this is
+  the strongest post-exploitation signal: a web worker process has no
+  business running whoami, and observed in-the-wild exploitation
+  (Field Effect MDR, 2026-12-09) is exactly w3wp.exe spawning cmd.exe
+  and powershell.exe. The rule is behavioural, not exploit-specific:
+  it also catches other IIS and ASP.NET remote code execution and web
+  shell activity on the same hosts. One honest limit, stated by Field
+  Effect: in-memory injected code can read application configuration,
+  connection strings and the machineKey without spawning any child
+  process, so the absence of this alert does not clear a host that
+  shows exploit attempts.
+references:
+  - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748
+  - https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748
+author: Byoungwook Park
+date: 2026/12/09
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.execution
+  - attack.t1059.003
+  - attack.t1059.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith: '\w3wp.exe'
+  selection_child:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\whoami.exe'
+      - '\net.exe'
+      - '\net1.exe'
+      - '\nltest.exe'
+      - '\systeminfo.exe'
+      - '\ipconfig.exe'
+      - '\curl.exe'
+      - '\certutil.exe'
+  condition: all of selection_*
+falsepositives:
+  - A small number of legacy web applications shell out for legitimate work (report generators, document converters, health-check scripts). Inventory those applications and exclude their specific child image and command line, not the parent: an exclusion for w3wp.exe as a whole would blind the rule on exactly the hosts it protects.
+level: high

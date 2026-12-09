@@ -1,0 +1,30 @@
+NemesIIS Exploitation Chain — Compilation Followed by Shell or Tool (Correlation)
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma
+temporal_ordered correlation rule of the same name.
+Sigma source: sigma/nemesiis_compilation_to_shell_correlation.yml
+
+Log set and field mapping: see the notes in
+nemesiis_w3wp_spawns_vb_compiler.leql.
+
+LEQL cannot express an ordered temporal join between two event
+types: there is no way in a single Log Search query to require
+"compile event first, shell event second, within 10 minutes, same
+host". This conversion therefore returns both chain links grouped
+per host with counts, over whatever window the search runs in: a
+host showing at least one of each event type inside a 10 minute
+search window is a candidate, and the ordering and exact gap must
+be confirmed by reviewing the underlying events (or by the KQL
+conversion, which expresses the ordered join directly). Run this
+query with a 10 minute window to mirror the Sigma correlation.
+This is a scoping limit of the language, stated plainly rather
+than hidden in the query.
+
+--- LEQL query ---
+where(
+  parent_image = /\\w3wp\.exe$/i
+  AND (
+    image = /\\vbc\.exe$/i
+    OR image = /\\(cmd|powershell|pwsh|wscript|cscript|whoami|net|net1|nltest|systeminfo|ipconfig|curl|certutil)\.exe$/i
+  )
+)
+| groupby(host) calculate(count)

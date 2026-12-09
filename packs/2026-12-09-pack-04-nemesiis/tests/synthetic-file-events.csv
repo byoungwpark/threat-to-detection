@@ -1,0 +1,8 @@
+case_id,TimeGenerated,ComputerName,Image,TargetFilename,expected_zzprobe,notes
+F01,2026-12-09T14:12:00Z,srv-web-03,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,C:\inetpub\wwwroot\contoso\app\zz_probe.txt,FIRE,Rule 4: probe file written under a wwwroot path during the writable-directory walk (same host and window as the P03/P04 chain)
+F02,2026-12-09T15:12:00Z,srv-web-10,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,C:\Temp\zz_probe.txt,FIRE,"Rule 4: the selection is filename-only, so a probe file outside the web root still fires"
+F03,2026-12-09T14:14:00Z,srv-web-03,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,C:\inetpub\wwwroot\contoso\app\probe.txt,NO FIRE,Negative: a similar name without the zz_ prefix
+F04,2026-12-09T14:15:00Z,srv-web-03,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,C:\inetpub\wwwroot\contoso\app\zz_production.txt,NO FIRE,Negative: zz_ prefix but a different file name
+F05,2026-12-09T14:16:00Z,srv-web-03,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,C:\inetpub\wwwroot\contoso\app\myzz_probe.txt,NO FIRE,Negative: the string appears inside a longer file name; the selection is endswith backslash + zz_probe.txt so this must not match
+F06,2026-12-09T15:30:00Z,srv-web-15,C:\Program Files\Microsoft Visual Studio\2022\Professional\Common7\IDE\devenv.exe,C:\inetpub\wwwroot\contoso\app\default.aspx,NO FIRE,Benign filler: a developer deploying a page; ordinary web-root file creation
+F07,2026-12-09T14:13:00Z,srv-web-03,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,C:\inetpub\wwwroot\contoso\zz_probe.txt,FIRE,Rule 4: probe file one directory level up in the same writable-directory walk

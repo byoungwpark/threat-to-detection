@@ -1,0 +1,31 @@
+// NemesIIS Exploitation Chain — Compilation Followed by Shell or Tool (Correlation)
+// KQL (Microsoft Sentinel) conversion of the Sigma temporal_ordered
+// correlation rule of the same name. Sigma source:
+// sigma/nemesiis_compilation_to_shell_correlation.yml
+//
+// Same DeviceProcessEvents mapping as the two base conversions in this
+// pack. The Sigma correlation is temporal_ordered (compile first, then
+// shell, same host, within 10 minutes); KQL expresses that directly as
+// a self-join on DeviceName with the ordering and window applied to
+// the two timestamps. Unlike the fixed-bin correlation conversions in
+// earlier packs, this join uses the events' real timestamps, so there
+// is no bin-boundary caveat: a pair 9 minutes apart fires, a pair 11
+// minutes apart does not, and a shell before the compile never joins.
+let CompileEvents =
+    DeviceProcessEvents
+    | where InitiatingProcessFileName =~ "w3wp.exe"
+    | where FileName =~ "vbc.exe"
+    | project DeviceName, CompileTime = TimeGenerated, CompileCommandLine = ProcessCommandLine;
+let ShellEvents =
+    DeviceProcessEvents
+    | where InitiatingProcessFileName =~ "w3wp.exe"
+    | where FileName in~ ("cmd.exe", "powershell.exe", "pwsh.exe",
+                          "wscript.exe", "cscript.exe", "whoami.exe",
+                          "net.exe", "net1.exe", "nltest.exe",
+                          "systeminfo.exe", "ipconfig.exe", "curl.exe",
+                          "certutil.exe")
+    | project DeviceName, ShellTime = TimeGenerated, ShellImage = FileName, ShellCommandLine = ProcessCommandLine;
+CompileEvents
+| join kind=inner ShellEvents on DeviceName
+| where ShellTime > CompileTime and ShellTime - CompileTime <= 10m
+| project CompileTime, ShellTime, DeviceName, ShellImage, ShellCommandLine, CompileCommandLine

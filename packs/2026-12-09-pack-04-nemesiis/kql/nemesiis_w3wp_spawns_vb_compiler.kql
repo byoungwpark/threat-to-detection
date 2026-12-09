@@ -1,0 +1,16 @@
+// IIS Worker Process Spawns VB.NET Compiler
+// KQL (Microsoft Sentinel) conversion of the Sigma rule of the same name.
+// Sigma source: sigma/nemesiis_w3wp_spawns_vb_compiler.yml
+//
+// Table and field mapping: this query uses the Microsoft Defender for
+// Endpoint table DeviceProcessEvents, available in Sentinel through the
+// Defender connector. Sigma matches full-path suffixes (ParentImage
+// endswith \w3wp.exe, Image endswith \vbc.exe); on Defender data the
+// equivalent is the file name columns, used here:
+//   ParentImage -> InitiatingProcessFileName
+//   Image       -> FileName
+//   CommandLine -> ProcessCommandLine
+DeviceProcessEvents
+| where InitiatingProcessFileName =~ "w3wp.exe"
+| where FileName =~ "vbc.exe"
+| project TimeGenerated, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine

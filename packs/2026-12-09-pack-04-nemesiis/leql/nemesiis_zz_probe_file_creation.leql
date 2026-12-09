@@ -1,0 +1,19 @@
+NemesIIS Writable-Directory Probe File zz_probe.txt Created
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma rule of
+the same name.
+Sigma source: sigma/nemesiis_zz_probe_file_creation.yml
+
+Log set and field mapping: run against the endpoint file activity
+log set (Insight Agent file data or a Sysmon feed forwarded to
+InsightIDR). Map the field name to your parser's target file path
+field before use:
+  target_filename -> full path of the created file
+The anchored regular expression expresses the Sigma path-suffix
+match: the file name must be exactly zz_probe.txt, in any folder —
+a file merely containing the string (myzz_probe.txt) does not match,
+exactly as in the Sigma rule.
+
+--- LEQL query ---
+where(
+  target_filename = /\\zz_probe\.txt$/i
+)

@@ -1,0 +1,32 @@
+NemesIIS Observed Validation and Staging Command Lines
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma rule of
+the same name.
+Sigma source: sigma/nemesiis_observed_validation_commands.yml
+
+Log set and field mapping: see the notes in
+nemesiis_w3wp_spawns_vb_compiler.leql. LEQL ICONTAINS is
+case-insensitive, matching the Sigma contains modifier; Sigma's
+contains|all selections become AND-ed ICONTAINS terms. The
+encoded-PowerShell selection keeps its Sigma parent condition
+(w3wp.exe parent, powershell.exe child); the probe, marker and
+cradle selections are parent-agnostic in the Sigma rule and stay
+that way here.
+
+--- LEQL query ---
+where(
+  (command_line ICONTAINS "echo RCE:" AND command_line ICONTAINS "set /a")
+  OR (command_line ICONTAINS "echo HG" AND command_line ICONTAINS "whoami")
+  OR (
+    parent_image = /\\w3wp\.exe$/i
+    AND image = /\\powershell\.exe$/i
+    AND (
+      command_line ICONTAINS "-EncodedCommand"
+      OR command_line ICONTAINS "-enc "
+      OR command_line ICONTAINS "-ec "
+    )
+  )
+  OR (command_line ICONTAINS "iex" AND command_line ICONTAINS "irm(")
+  OR command_line ICONTAINS "'-f[char]47"
+  OR command_line ICONTAINS "-f [char]47"
+  OR command_line ICONTAINS "'-f[char] 47"
+)

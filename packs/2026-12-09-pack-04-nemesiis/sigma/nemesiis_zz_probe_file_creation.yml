@@ -1,0 +1,35 @@
+title: NemesIIS Writable-Directory Probe File zz_probe.txt Created
+id: 3a3d1f1a-a676-41c8-9b06-c3d71aeba383
+status: test
+description: |
+  Detects creation of the file zz_probe.txt anywhere on the system.
+  During the NemesIIS (CVE-2026-142748) exploitation wave of
+  2026-12-09, Field Effect MDR observed encoded PowerShell under
+  w3wp.exe walking C:\inetpub\wwwroot two levels deep and writing then
+  deleting zz_probe.txt in each directory, reporting which directories
+  were writable — the staging step before dropping a web shell into a
+  writable path. The file name is distinctive enough to select on its
+  own: no common legitimate software uses it. A hit means an automated
+  process mapped your web root's writable directories; treat the host
+  as compromised until cleared.
+references:
+  - https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748
+author: Byoungwook Park
+date: 2026/12/09
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.discovery
+  - attack.t1083
+  - attack.defense_evasion
+  - attack.t1070.004
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    TargetFilename|endswith: '\zz_probe.txt'
+  condition: selection
+falsepositives:
+  - Security validation reproducing the public reporting will create this file deliberately. The creating process and its parent separate an authorized test from the campaign; check them before escalating.
+level: high

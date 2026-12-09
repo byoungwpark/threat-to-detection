@@ -1,0 +1,23 @@
+IIS Worker Process Spawns VB.NET Compiler
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma rule of
+the same name.
+Sigma source: sigma/nemesiis_w3wp_spawns_vb_compiler.yml
+
+Log set and field mapping: run against the endpoint process log set
+(Insight Agent process data or an EDR/Sysmon feed forwarded to
+InsightIDR). Field names below are descriptive; map them to your
+parser's process fields before use:
+  parent_image -> full path of the parent process image
+  image        -> full path of the child process image
+  command_line -> full command line of the child process
+InsightIDR process fields are unparsed in some sources; where the
+log set has no parsed parent field, this query cannot express the
+parent and child relationship and the Sigma or KQL version should be
+used instead. LEQL has no endswith operator; the Sigma path-suffix
+matches are expressed with anchored regular expressions.
+
+--- LEQL query ---
+where(
+  parent_image = /\\w3wp\.exe$/i
+  AND image = /\\vbc\.exe$/i
+)

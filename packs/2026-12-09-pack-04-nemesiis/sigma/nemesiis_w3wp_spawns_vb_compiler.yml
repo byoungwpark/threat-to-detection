@@ -1,0 +1,36 @@
+title: IIS Worker Process Spawns VB.NET Compiler
+id: 63221614-3891-4a6e-9f9a-e3f00cc4b207
+name: nemesiis_w3wp_vbc_spawn
+status: test
+description: |
+  Detects the IIS worker process (w3wp.exe) spawning the VB.NET compiler
+  (vbc.exe). In the NemesIIS exploit (CVE-2026-142748), the injected code
+  is VB.NET injected into a page with no language declaration, so a
+  successful exploitation compiles it — and compilation is the middle
+  link of the exploitation chain: exploit attempt, then compilation,
+  then a shell. This rule is deliberately only medium severity on its
+  own: legitimate first-request compilation of a VB.NET page can produce
+  the same event. Its value is as a chain link — see the correlation
+  rule in this pack, which fires when compilation is followed by a
+  shell or tool child process on the same host.
+references:
+  - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748
+  - https://www.slcyber.io/research/nemesiis
+author: Byoungwook Park
+date: 2026/12/09
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.execution
+  - attack.t1059
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ParentImage|endswith: '\w3wp.exe'
+    Image|endswith: '\vbc.exe'
+  condition: selection
+falsepositives:
+  - Legitimate runtime compilation: the first request to a VB.NET page after an application pool recycle, deployment or IIS restart can compile through vbc.exe. Expect this rule to fire benignly on VB.NET applications; treat it as a chain link and a hunt pivot, not an incident by itself.
+level: medium

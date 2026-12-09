@@ -1,0 +1,34 @@
+title: NemesIIS Exploitation Chain — Compilation Followed by Shell or Tool
+id: a9d2cd66-2f86-4fbf-8238-01880231db70
+status: test
+description: |
+  Temporal correlation over the two process rules in this pack. Fires
+  when, on the same host within 10 minutes, w3wp.exe first spawns the
+  VB.NET compiler (the injected NemesIIS payload being compiled) and
+  then spawns a shell, PowerShell, script host or recon tool (the
+  payload running). Each event alone has an innocent explanation —
+  legitimate page compilation, a legacy application shelling out —
+  but the ordered pair inside a short window is the exploitation
+  sequence itself, and is the highest-fidelity signal in this pack.
+  Treat a firing as a compromised host until cleared.
+references:
+  - https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748
+  - https://www.slcyber.io/research/nemesiis
+author: Byoungwook Park
+date: 2026/12/09
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.execution
+  - attack.t1059
+correlation:
+  type: temporal_ordered
+  rules:
+    - nemesiis_w3wp_vbc_spawn
+    - nemesiis_w3wp_shell_spawn
+  group-by:
+    - ComputerName
+  timespan: 10m
+falsepositives:
+  - A deployment or application pool recycle that compiles VB.NET pages and then runs a legitimate shell-out health check inside the same 10 minutes can produce the pair once. Recurrence, or the pair appearing outside a change window, removes that explanation.
+level: critical

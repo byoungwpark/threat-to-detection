@@ -1,0 +1,20 @@
+// IIS Worker Process Spawns Shell, PowerShell or Recon Tool
+// KQL (Microsoft Sentinel) conversion of the Sigma rule of the same name.
+// Sigma source: sigma/nemesiis_w3wp_spawns_shell_or_tool.yml
+//
+// Same DeviceProcessEvents mapping as
+// nemesiis_w3wp_spawns_vb_compiler.kql: Sigma's full-path suffix matches
+// become file name matches on the Defender columns. The Sigma rule has
+// no command-line filter, so none is applied here; the legitimate
+// shell-out exclusion the Sigma false-positives section describes
+// (specific child image plus command line of an inventoried
+// application) belongs in a deployment-specific version of this query,
+// not in the shared logic.
+DeviceProcessEvents
+| where InitiatingProcessFileName =~ "w3wp.exe"
+| where FileName in~ ("cmd.exe", "powershell.exe", "pwsh.exe",
+                      "wscript.exe", "cscript.exe", "whoami.exe",
+                      "net.exe", "net1.exe", "nltest.exe",
+                      "systeminfo.exe", "ipconfig.exe", "curl.exe",
+                      "certutil.exe")
+| project TimeGenerated, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine

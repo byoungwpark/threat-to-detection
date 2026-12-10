@@ -176,11 +176,12 @@ How these rules were tested, and what has not been tested yet:
   links grouped per host over a 10-minute search window, with
   ordering confirmed from the underlying events (or the KQL
   version), and states that limit in the file.
-- Layer 2, synthetic log test: a 30-case synthetic test set ships
-  in `tests/` — 23 process-creation cases and 7 file-event cases,
+- Layer 2, synthetic log test: a 33-case synthetic test set ships
+  in `tests/` — 26 process-creation cases and 7 file-event cases,
   all fabricated with TEST-NET addresses, no exploit run. On
   2026-12-09 the expected results were checked with a local matcher
-  implementing each rule's logic field for field: 30 of 30 cases
+  implementing each rule's logic field for field (re-run after the
+  Rule 3 machine key harvest selections were added): 33 of 33 cases
   matched their expected result, including the chain correlation's
   timing edges (compile-then-shell inside 10 minutes fires; 15
   minutes apart, wrong order, and different hosts stay silent) and

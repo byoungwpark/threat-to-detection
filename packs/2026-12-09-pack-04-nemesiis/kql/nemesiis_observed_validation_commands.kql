@@ -7,8 +7,9 @@
 // case-insensitive, matching the Sigma contains modifier; Sigma's
 // contains|all selections become contains_all. The encoded-PowerShell
 // selection keeps its Sigma parent condition (w3wp.exe parent,
-// powershell.exe child); the probe, marker and cradle selections are
-// parent-agnostic in the Sigma rule and stay that way here.
+// powershell.exe child); the probe, marker, cradle and machine key
+// harvest selections are parent-agnostic in the Sigma rule and stay
+// that way here.
 DeviceProcessEvents
 | where (ProcessCommandLine contains_all ("echo RCE:", "set /a"))
      or (ProcessCommandLine contains_all ("echo HG", "whoami"))
@@ -21,4 +22,6 @@ DeviceProcessEvents
      or ProcessCommandLine contains "'-f[char]47"
      or ProcessCommandLine contains "-f [char]47"
      or ProcessCommandLine contains "'-f[char] 47"
+     or (ProcessCommandLine contains_all ("findstr", "/c:machineKey"))
+     or (ProcessCommandLine contains_all ("reg query", "AutoGenKeys"))
 | project TimeGenerated, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine

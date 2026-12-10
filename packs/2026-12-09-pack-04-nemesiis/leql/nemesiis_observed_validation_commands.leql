@@ -8,9 +8,9 @@ nemesiis_w3wp_spawns_vb_compiler.leql. LEQL ICONTAINS is
 case-insensitive, matching the Sigma contains modifier; Sigma's
 contains|all selections become AND-ed ICONTAINS terms. The
 encoded-PowerShell selection keeps its Sigma parent condition
-(w3wp.exe parent, powershell.exe child); the probe, marker and
-cradle selections are parent-agnostic in the Sigma rule and stay
-that way here.
+(w3wp.exe parent, powershell.exe child); the probe, marker, cradle
+and machine key harvest selections are parent-agnostic in the Sigma
+rule and stay that way here.
 
 --- LEQL query ---
 where(
@@ -29,4 +29,6 @@ where(
   OR command_line ICONTAINS "'-f[char]47"
   OR command_line ICONTAINS "-f [char]47"
   OR command_line ICONTAINS "'-f[char] 47"
+  OR (command_line ICONTAINS "findstr" AND command_line ICONTAINS "/c:machineKey")
+  OR (command_line ICONTAINS "reg query" AND command_line ICONTAINS "AutoGenKeys")
 )

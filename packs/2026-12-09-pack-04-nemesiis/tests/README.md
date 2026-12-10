@@ -110,11 +110,13 @@ to a single row:
 
 ## Checking the set
 
-Local logic check, run 2026-12-09: the expected results in both
-files were checked with a local matcher implementing each Sigma
-rule's selections field for field, including the chain
-correlation's grouping, ordering and 10-minute window. Result:
-**30 of 30 cases matched their expected result (23 process, 7 file
+Local logic check, run 2026-12-09 (re-run the same day after the
+Rule 3 machine key harvest selections were added, cases P24 to
+P26): the expected results in both files were checked with a
+local matcher implementing each Sigma rule's selections field for
+field, including the chain correlation's grouping, ordering and
+10-minute window. Result:
+**33 of 33 cases matched their expected result (26 process, 7 file
 events)**, with no cross-fires beyond the intended P15 case, where
 Rule 3 fires on a non-w3wp parent by design.
 This is a logic check only. It is not a run in a real Microsoft

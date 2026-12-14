@@ -32,6 +32,13 @@ limit during request initialisation — visible as fatal errors naming
 "Unknown on line 0" — before a follow-on request achieves code
 execution inside the worker.
 
+![How php2shell works: a crafted multipart upload carrying PHP_SESSION_UPLOAD_PROGRESS arms the PHP engine through memory exhaustion, and the worker spawns a shell](mechanism.png)
+
+*The mechanism in one picture, staged as this pack's rules are:
+attempt (multipart upload-progress request), arm (memory-exhaustion
+error line), success (PHP worker spawns a shell), and repeated
+attempts bursting into 500 errors.*
+
 ## Affected and fixed versions
 
 - Affected: PHP 8.2 before 8.2.35, 8.3 before 8.3.36, 8.4 before

@@ -32,6 +32,13 @@ application — as SYSTEM on Exchange OWA, Network Service on WSUS,
 the application pool identity elsewhere. A default IIS installation
 with ASP.NET enabled is vulnerable.
 
+![How NemesIIS works: a crafted path fools the request filter, ASP.NET compiles attacker VB.NET code inside w3wp.exe, and observed follow-on activity includes validation probes, zz_probe.txt, machine key theft, and Cobalt Strike](mechanism.png)
+
+*The mechanism in one picture. This pack's rules watch the right-hand
+side of the scene: w3wp.exe spawning the VB.NET compiler or a shell,
+the observed validation and machine-key-harvest command lines, and
+the zz_probe.txt writable-directory check.*
+
 Exploitation began within hours. VulnCheck published proof-of-concept
 material on 2026-12-08; Searchlight Cyber released its full technical
 analysis on 2026-12-09 after GreyNoise recorded in-the-wild

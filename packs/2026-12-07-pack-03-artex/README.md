@@ -39,6 +39,14 @@ instances were counted in early November 2026. A follow-on FBI PSA
 campaigns since at least October 2026 including government and law
 enforcement targeting.
 
+![How ARTEX intrusions work: an agent swarm probes the perimeter at machine speed, the observe-decide-act loop escalates to privileged access in under three hours, and observed impact includes credential theft, supply-chain pivots, and identity abuse](mechanism.png)
+
+*The threat in one picture. This pack's rules watch the observable
+edges of the scene: framework user-agent markers, directory-fuzzing
+404 bursts, machine-speed auth probing, service-principal sign-ins
+from unlisted networks, server egress to LLM APIs and webhook test
+services, and cloud permission enumeration.*
+
 There is no single vulnerability to patch. Initial access is mostly
 misconfiguration and common web and identity weaknesses — unsigned
 SAML assertions, XXE, anonymous file upload, SSRF, credentials

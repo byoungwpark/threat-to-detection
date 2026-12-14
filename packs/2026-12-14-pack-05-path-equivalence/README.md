@@ -60,6 +60,13 @@ a count of vulnerable servers. No public proof of concept had been
 identified as of 2026-12-11, and Microsoft has published no network
 indicators or file hashes for this CVE.
 
+![How the path equivalence bypass works: the access restriction and the handler resolve the crafted path differently, so the protected endpoint answers an unauthenticated request](mechanism.png)
+
+*The mechanism in one picture: two readers of the same path
+disagree, and the protected endpoint answers. The rules in this
+pack watch for the crafted spelling (attempt), the anonymous
+success answer (success), and repeated probing from one source.*
+
 ## Why detections for a patch-first threat
 
 This is a slim pack, like Pack 04, and the scope was chosen by the

@@ -1,107 +1,107 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1040" viewBox="0 0 1680 1040" font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/>
+      <path d="M0,0 L10,5 L0,10 z" fill="#a8bfcc"/>
     </marker>
     <marker id="arrO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#d29922"/>
     </marker>
   </defs>
-  <rect width="1600" height="960" fill="#0d1117"/>
-  <text x="800" y="62" text-anchor="middle" font-size="40" font-weight="700" fill="#ffffff">IIS PATH EQUIVALENCE BYPASS — CVE-2026-105519</text>
-  <text x="800" y="100" text-anchor="middle" font-size="21" fill="#8b949e">How a cookieless-session token plus a .. segment slips past the login wall</text>
+  <rect width="1680" height="1040" fill="#0a1a26"/>
+  <text x="840" y="68" text-anchor="middle" font-size="46" font-weight="700" fill="#ffffff">IIS PATH EQUIVALENCE BYPASS — CVE-2026-105519</text>
+  <text x="840" y="110" text-anchor="middle" font-size="24" fill="#a8bfcc">How a cookieless-session token plus a .. segment slips past the login wall</text>
 
   <!-- Panel 1 -->
-  <rect x="40" y="130" width="400" height="640" rx="16" fill="#161b22" stroke="#30363d"/>
-  <text x="240" y="172" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">1. ATTACKER SENDS</text>
-  <text x="240" y="200" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">CRAFTED REQUEST</text>
-  <circle cx="240" cy="262" r="34" fill="none" stroke="#58a6ff" stroke-width="3"/>
-  <path d="M206 262 a34 34 0 0 1 68 0 l0 26 l-68 0 z" fill="#21262d" stroke="#58a6ff" stroke-width="3"/>
-  <circle cx="228" cy="258" r="4" fill="#ffffff"/><circle cx="252" cy="258" r="4" fill="#ffffff"/>
-  <rect x="196" y="300" width="88" height="10" rx="3" fill="#30363d"/>
-  <text x="240" y="345" text-anchor="middle" font-size="17" fill="#c9d1d9">No account, no login cookie</text>
-  <line x1="240" y1="362" x2="240" y2="398" stroke="#8b949e" stroke-width="2.5" marker-end="url(#arr)"/>
-  <rect x="62" y="408" width="356" height="52" rx="8" fill="#010409" stroke="#58a6ff"/>
-  <text x="240" y="441" text-anchor="middle" font-size="16.5" font-family="Consolas, monospace" fill="#a5d6ff">GET /app/(S(token_id))/admin/.. HTTP/1.1</text>
-  <line x1="150" y1="460" x2="130" y2="500" stroke="#58a6ff" stroke-width="1.8"/>
-  <line x1="352" y1="460" x2="360" y2="500" stroke="#58a6ff" stroke-width="1.8"/>
-  <line x1="262" y1="460" x2="262" y2="500" stroke="#58a6ff" stroke-width="1.8"/>
-  <text x="130" y="524" text-anchor="middle" font-size="14.5" fill="#c9d1d9">Cookieless-session</text>
-  <text x="130" y="544" text-anchor="middle" font-size="14.5" fill="#c9d1d9">token (&lt;letter&gt;(&lt;id&gt;))</text>
-  <text x="262" y="524" text-anchor="middle" font-size="14.5" fill="#c9d1d9">Target: protected</text>
-  <text x="262" y="544" text-anchor="middle" font-size="14.5" fill="#c9d1d9">admin endpoint</text>
-  <text x="362" y="524" text-anchor="middle" font-size="14.5" fill="#c9d1d9">.. segment</text>
-  <text x="362" y="544" text-anchor="middle" font-size="14.5" fill="#c9d1d9">(last in path)</text>
-  <text x="240" y="620" text-anchor="middle" font-size="15.5" fill="#8b949e">Two ingredients, in this order:</text>
-  <text x="240" y="646" text-anchor="middle" font-size="15.5" fill="#8b949e">token segment first, .. later.</text>
-  <text x="240" y="690" text-anchor="middle" font-size="15.5" fill="#8b949e">That spelling is what the</text>
-  <text x="240" y="716" text-anchor="middle" font-size="15.5" fill="#8b949e">Pack 05 attempt rule watches for.</text>
+  <rect x="40" y="140" width="470" height="700" rx="18" fill="#122636" stroke="#2e5a6b" stroke-width="2"/>
+  <text x="275" y="188" text-anchor="middle" font-size="25" font-weight="700" fill="#ffffff">1. ATTACKER SENDS</text>
+  <text x="275" y="220" text-anchor="middle" font-size="25" font-weight="700" fill="#ffffff">CRAFTED REQUEST</text>
+  <circle cx="275" cy="288" r="38" fill="none" stroke="#2dd4bf" stroke-width="3.5"/>
+  <path d="M237 288 a38 38 0 0 1 76 0 l0 28 l-76 0 z" fill="#17303f" stroke="#2dd4bf" stroke-width="3.5"/>
+  <circle cx="262" cy="283" r="4.5" fill="#ffffff"/><circle cx="288" cy="283" r="4.5" fill="#ffffff"/>
+  <rect x="227" y="330" width="96" height="11" rx="3" fill="#2e5a6b"/>
+  <text x="275" y="382" text-anchor="middle" font-size="20" fill="#e8f1f5">No account, no login cookie</text>
+  <line x1="275" y1="400" x2="275" y2="438" stroke="#a8bfcc" stroke-width="3" marker-end="url(#arr)"/>
+  <rect x="60" y="448" width="430" height="58" rx="9" fill="#071420" stroke="#2dd4bf" stroke-width="2"/>
+  <text x="275" y="485" text-anchor="middle" font-size="17.5" font-family="Consolas, monospace" fill="#99f6e4">GET /app/(S(token_id))/admin/.. HTTP/1.1</text>
+  <line x1="180" y1="506" x2="155" y2="550" stroke="#2dd4bf" stroke-width="2"/>
+  <line x1="410" y1="506" x2="418" y2="550" stroke="#2dd4bf" stroke-width="2"/>
+  <line x1="300" y1="506" x2="300" y2="550" stroke="#2dd4bf" stroke-width="2"/>
+  <text x="155" y="578" text-anchor="middle" font-size="17" fill="#e8f1f5">Cookieless-session</text>
+  <text x="155" y="602" text-anchor="middle" font-size="17" fill="#e8f1f5">token (&lt;letter&gt;(&lt;id&gt;))</text>
+  <text x="300" y="578" text-anchor="middle" font-size="17" fill="#e8f1f5">Target: protected</text>
+  <text x="300" y="602" text-anchor="middle" font-size="17" fill="#e8f1f5">admin endpoint</text>
+  <text x="418" y="578" text-anchor="middle" font-size="17" fill="#e8f1f5">.. segment</text>
+  <text x="418" y="602" text-anchor="middle" font-size="17" fill="#e8f1f5">(last in path)</text>
+  <text x="275" y="680" text-anchor="middle" font-size="18.5" fill="#a8bfcc">Two ingredients, in this order:</text>
+  <text x="275" y="710" text-anchor="middle" font-size="18.5" fill="#a8bfcc">token segment first, .. later.</text>
+  <text x="275" y="760" text-anchor="middle" font-size="18.5" fill="#a8bfcc">That spelling is what the</text>
+  <text x="275" y="790" text-anchor="middle" font-size="18.5" fill="#a8bfcc">Pack 05 attempt rule watches for.</text>
 
   <!-- Panel 2 -->
-  <rect x="470" y="130" width="660" height="640" rx="16" fill="#161b22" stroke="#30363d"/>
-  <text x="800" y="172" text-anchor="middle" font-size="22" font-weight="700" fill="#ffffff">2. THE PIPELINE DISAGREEMENT</text>
-  <rect x="505" y="200" width="590" height="205" rx="12" fill="#21262d" stroke="#30363d"/>
-  <text x="800" y="234" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">MODULE A: ACCESS RESTRICTION</text>
-  <text x="800" y="272" text-anchor="middle" font-size="16" fill="#c9d1d9">Evaluates the raw path form:</text>
-  <text x="800" y="300" text-anchor="middle" font-size="16" font-family="Consolas, monospace" fill="#a5d6ff">/app/(S(token_id))/admin/..</text>
-  <text x="800" y="332" text-anchor="middle" font-size="16" fill="#c9d1d9">Does not match the protected-path rule</text>
-  <rect x="655" y="348" width="290" height="38" rx="8" fill="#0f2d1a"/>
-  <text x="800" y="373" text-anchor="middle" font-size="16" font-weight="700" fill="#3fb950">PASSES ACCESS CHECK</text>
+  <rect x="540" y="140" width="640" height="700" rx="18" fill="#122636" stroke="#2e5a6b" stroke-width="2"/>
+  <text x="860" y="188" text-anchor="middle" font-size="26" font-weight="700" fill="#ffffff">2. THE PIPELINE DISAGREEMENT</text>
+  <rect x="575" y="215" width="570" height="225" rx="14" fill="#17303f" stroke="#35707f" stroke-width="2"/>
+  <text x="860" y="254" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">MODULE A: ACCESS RESTRICTION</text>
+  <text x="860" y="296" text-anchor="middle" font-size="19" fill="#e8f1f5">Evaluates the raw path form:</text>
+  <text x="860" y="328" text-anchor="middle" font-size="19" font-family="Consolas, monospace" fill="#99f6e4">/app/(S(token_id))/admin/..</text>
+  <text x="860" y="364" text-anchor="middle" font-size="19" fill="#e8f1f5">Does not match the protected-path rule</text>
+  <rect x="700" y="380" width="320" height="44" rx="9" fill="#0f2d1a" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="860" y="409" text-anchor="middle" font-size="19" font-weight="700" fill="#3fb950">PASSES ACCESS CHECK</text>
 
-  <line x1="800" y1="412" x2="800" y2="468" stroke="#d29922" stroke-width="3" stroke-dasharray="7 5" marker-start="url(#arrO)" marker-end="url(#arrO)"/>
-  <text x="822" y="434" font-size="16" font-weight="700" fill="#d29922">PATH DISCREPANCY</text>
-  <text x="822" y="458" font-size="15" fill="#c9d1d9">two readers, two different paths</text>
+  <line x1="860" y1="452" x2="860" y2="512" stroke="#d29922" stroke-width="3.5" stroke-dasharray="8 6" marker-start="url(#arrO)" marker-end="url(#arrO)"/>
+  <text x="885" y="478" font-size="19" font-weight="700" fill="#d29922">PATH DISCREPANCY</text>
+  <text x="885" y="504" font-size="17.5" fill="#e8f1f5">two readers, two different paths</text>
 
-  <rect x="505" y="478" width="590" height="255" rx="12" fill="#21262d" stroke="#30363d"/>
-  <text x="800" y="512" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">MODULE B: HANDLER MAPPING</text>
-  <text x="800" y="550" text-anchor="middle" font-size="16" fill="#c9d1d9">ASP.NET strips the (S(...)) token, applies the ..</text>
-  <text x="800" y="586" text-anchor="middle" font-size="15.5" font-family="Consolas, monospace" fill="#a5d6ff">/app/(S(token_id))/admin/..</text>
-  <line x1="800" y1="600" x2="800" y2="630" stroke="#8b949e" stroke-width="2.5" marker-end="url(#arr)"/>
-  <text x="800" y="660" text-anchor="middle" font-size="16" fill="#c9d1d9">resolves to the protected admin page</text>
-  <rect x="645" y="678" width="310" height="38" rx="8" fill="#5a3a12"/>
-  <text x="800" y="703" text-anchor="middle" font-size="16" font-weight="700" fill="#e3b341">SERVES PROTECTED RESOURCE</text>
+  <rect x="575" y="525" width="570" height="280" rx="14" fill="#17303f" stroke="#35707f" stroke-width="2"/>
+  <text x="860" y="564" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">MODULE B: HANDLER MAPPING</text>
+  <text x="860" y="606" text-anchor="middle" font-size="19" fill="#e8f1f5">ASP.NET strips the (S(...)) token, applies the ..</text>
+  <text x="860" y="646" text-anchor="middle" font-size="18.5" font-family="Consolas, monospace" fill="#99f6e4">/app/(S(token_id))/admin/..</text>
+  <line x1="860" y1="662" x2="860" y2="694" stroke="#a8bfcc" stroke-width="3" marker-end="url(#arr)"/>
+  <text x="860" y="728" text-anchor="middle" font-size="19" fill="#e8f1f5">resolves to the protected admin page</text>
+  <rect x="690" y="744" width="340" height="44" rx="9" fill="#3a2a0c" stroke="#d29922" stroke-width="1.5"/>
+  <text x="860" y="773" text-anchor="middle" font-size="19" font-weight="700" fill="#e3b341">SERVES PROTECTED RESOURCE</text>
 
-  <line x1="440" y1="430" x2="466" y2="430" stroke="#8b949e" stroke-width="3" marker-end="url(#arr)"/>
-  <line x1="1130" y1="300" x2="1156" y2="300" stroke="#8b949e" stroke-width="3" marker-end="url(#arr)"/>
-  <path d="M1130 640 L1145 640 L1145 420 L1156 420" fill="none" stroke="#d29922" stroke-width="3" marker-end="url(#arrO)"/>
+  <line x1="510" y1="470" x2="536" y2="470" stroke="#a8bfcc" stroke-width="3.5" marker-end="url(#arr)"/>
+  <line x1="1180" y1="330" x2="1206" y2="330" stroke="#a8bfcc" stroke-width="3.5" marker-end="url(#arr)"/>
+  <path d="M1180 700 L1196 700 L1196 455 L1206 455" fill="none" stroke="#d29922" stroke-width="3.5" marker-end="url(#arrO)"/>
 
   <!-- Panel 3 -->
-  <rect x="1160" y="130" width="400" height="300" rx="16" fill="#161b22" stroke="#30363d"/>
-  <text x="1360" y="172" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">3. BYPASS SUCCEEDS</text>
-  <g stroke="#8b949e" stroke-width="4">
-    <line x1="1280" y1="215" x2="1280" y2="300"/><line x1="1312" y1="215" x2="1312" y2="300"/>
-    <line x1="1408" y1="215" x2="1408" y2="300"/><line x1="1440" y1="215" x2="1440" y2="300"/>
-    <line x1="1264" y1="232" x2="1456" y2="232"/><line x1="1264" y1="286" x2="1456" y2="286"/>
+  <rect x="1210" y="140" width="430" height="330" rx="18" fill="#122636" stroke="#2e5a6b" stroke-width="2"/>
+  <text x="1425" y="188" text-anchor="middle" font-size="25" font-weight="700" fill="#ffffff">3. BYPASS SUCCEEDS</text>
+  <g stroke="#a8bfcc" stroke-width="4.5">
+    <line x1="1340" y1="230" x2="1340" y2="322"/><line x1="1375" y1="230" x2="1375" y2="322"/>
+    <line x1="1475" y1="230" x2="1475" y2="322"/><line x1="1510" y1="230" x2="1510" y2="322"/>
+    <line x1="1322" y1="248" x2="1528" y2="248"/><line x1="1322" y1="306" x2="1528" y2="306"/>
   </g>
-  <rect x="1332" y="252" width="56" height="44" rx="7" fill="#58a6ff"/>
-  <path d="M1344 252 a16 16 0 0 1 32 0" fill="none" stroke="#58a6ff" stroke-width="6"/>
-  <circle cx="1360" cy="270" r="6" fill="#0d1117"/>
-  <line x1="1336" y1="296" x2="1388" y2="248" stroke="#f85149" stroke-width="5"/>
-  <text x="1360" y="345" text-anchor="middle" font-size="17" fill="#c9d1d9">Protected endpoint answers</text>
-  <text x="1360" y="371" text-anchor="middle" font-size="17" font-weight="700" fill="#e3b341">200 — no login</text>
-  <text x="1360" y="405" text-anchor="middle" font-size="13.5" fill="#8b949e">Requires: Forms authentication +</text>
-  <text x="1360" y="424" text-anchor="middle" font-size="13.5" fill="#8b949e">configuration-based access restriction</text>
+  <rect x="1394" y="270" width="62" height="48" rx="8" fill="#d29922"/>
+  <path d="M1407 270 a18 18 0 0 1 36 0" fill="none" stroke="#d29922" stroke-width="6.5"/>
+  <circle cx="1425" cy="290" r="6.5" fill="#0a1a26"/>
+  <line x1="1398" y1="318" x2="1455" y2="266" stroke="#f85149" stroke-width="5.5"/>
+  <text x="1425" y="372" text-anchor="middle" font-size="20" fill="#e8f1f5">Protected endpoint answers</text>
+  <text x="1425" y="402" text-anchor="middle" font-size="20" font-weight="700" fill="#e3b341">200 — no login</text>
+  <text x="1425" y="440" text-anchor="middle" font-size="16" fill="#a8bfcc">Requires: Forms authentication +</text>
+  <text x="1425" y="462" text-anchor="middle" font-size="16" fill="#a8bfcc">configuration-based access restriction</text>
 
   <!-- Panel 4 -->
-  <rect x="1160" y="450" width="400" height="320" rx="16" fill="#161b22" stroke="#30363d"/>
-  <text x="1360" y="490" text-anchor="middle" font-size="21" font-weight="700" fill="#ffffff">4. IMPACT</text>
-  <g font-size="15.5" fill="#c9d1d9" text-anchor="middle">
-    <rect x="1180" y="510" width="180" height="105" rx="10" fill="#21262d" stroke="#30363d"/>
-    <text x="1270" y="552" font-weight="700" fill="#ffffff">Protected Data</text>
-    <text x="1270" y="576">&amp; Operations</text>
-    <rect x="1370" y="510" width="180" height="105" rx="10" fill="#21262d" stroke="#30363d"/>
-    <text x="1460" y="552" font-weight="700" fill="#ffffff">Code Execution</text>
-    <text x="1460" y="576">(Worst Case)</text>
-    <rect x="1180" y="628" width="180" height="105" rx="10" fill="#21262d" stroke="#30363d"/>
-    <text x="1270" y="670" font-weight="700" fill="#ffffff">Denial of</text>
-    <text x="1270" y="694">Service</text>
-    <rect x="1370" y="628" width="180" height="105" rx="10" fill="#21262d" stroke="#d29922"/>
-    <text x="1460" y="670" font-weight="700" fill="#ffffff">Machine Key</text>
-    <text x="1460" y="694">Theft</text>
+  <rect x="1210" y="490" width="430" height="350" rx="18" fill="#122636" stroke="#2e5a6b" stroke-width="2"/>
+  <text x="1425" y="536" text-anchor="middle" font-size="25" font-weight="700" fill="#ffffff">4. IMPACT</text>
+  <g font-size="18.5" fill="#e8f1f5" text-anchor="middle">
+    <rect x="1232" y="556" width="194" height="122" rx="12" fill="#17303f" stroke="#35707f" stroke-width="2"/>
+    <text x="1329" y="606" font-weight="700" fill="#ffffff">Protected Data</text>
+    <text x="1329" y="634">&amp; Operations</text>
+    <rect x="1440" y="556" width="194" height="122" rx="12" fill="#17303f" stroke="#35707f" stroke-width="2"/>
+    <text x="1537" y="606" font-weight="700" fill="#ffffff">Code Execution</text>
+    <text x="1537" y="634">(Worst Case)</text>
+    <rect x="1232" y="692" width="194" height="122" rx="12" fill="#17303f" stroke="#35707f" stroke-width="2"/>
+    <text x="1329" y="742" font-weight="700" fill="#ffffff">Denial of</text>
+    <text x="1329" y="770">Service</text>
+    <rect x="1440" y="692" width="194" height="122" rx="12" fill="#17303f" stroke="#d29922" stroke-width="2"/>
+    <text x="1537" y="742" font-weight="700" fill="#ffffff">Machine Key</text>
+    <text x="1537" y="770">Theft</text>
   </g>
 
   <!-- Warning banner -->
-  <rect x="40" y="800" width="1520" height="110" rx="14" fill="#2a1e08" stroke="#d29922" stroke-width="2"/>
-  <text x="800" y="848" text-anchor="middle" font-size="20" font-weight="700" fill="#e3b341">⚠ Stolen machine keys let attackers keep access after the update.</text>
-  <text x="800" y="882" text-anchor="middle" font-size="17" fill="#c9d1d9">Patch both December updates, restart, and hunt the IIS logs — Pack 05 rules watch the attempt, the success, and the probing.</text>
+  <rect x="40" y="870" width="1600" height="125" rx="16" fill="#2a1e08" stroke="#d29922" stroke-width="2.5"/>
+  <text x="840" y="924" text-anchor="middle" font-size="24" font-weight="700" fill="#e3b341">⚠ Stolen machine keys let attackers keep access after the update.</text>
+  <text x="840" y="962" text-anchor="middle" font-size="20" fill="#e8f1f5">Patch both December updates, restart, and hunt the IIS logs — Pack 05 rules watch the attempt, the success, and the probing.</text>
 </svg>

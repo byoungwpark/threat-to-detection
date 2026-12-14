@@ -1,0 +1,11 @@
+// IIS Path Equivalence Bypass Attempt Base (CVE-2026-105519)
+// KQL (Microsoft Sentinel) conversion of the Sigma base rule of the
+// same name. Sigma source: sigma/iis_path_equivalence_attempt_base.yml
+//
+// Counting base for the probing correlation; identical selection to
+// iis_path_equivalence_bypass_attempt.kql, kept separate so the
+// correlation query and any threshold tuning reference one
+// definition. Same WebAccess_CL field mapping.
+WebAccess_CL
+| where cs_uri_stem_s matches regex @"(?i)^[^?]*([/\\]|%2f|%5c)(\(|%28)[a-z](\(|%28)[^?]*([/\\]|%2f|%5c)(\.\.|%2e%2e|\.%2e|%2e\.)"
+| project TimeGenerated, ComputerName, c_ip_s, cs_method_s, cs_uri_stem_s, sc_status_d, cs_username_s

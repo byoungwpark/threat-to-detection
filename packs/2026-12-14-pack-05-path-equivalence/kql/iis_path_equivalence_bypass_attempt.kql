@@ -1,0 +1,17 @@
+// IIS Path Equivalence Access Bypass Attempt (CVE-2026-105519)
+// KQL (Microsoft Sentinel) conversion of the Sigma rule of the same name.
+// Sigma source: sigma/iis_path_equivalence_bypass_attempt.yml
+//
+// Field mapping: WebAccess_CL is a custom table carrying the IIS W3C
+// fields under Sigma-style names with the usual Log Analytics suffixes
+// (cs_uri_stem_s for the Sigma c-uri, sc_status_d, cs_username_s,
+// c_ip_s, ComputerName). If your IIS logs land in W3CIISLog instead,
+// the same fields are csUriStem, scStatus, csUserName, cIP and
+// Computer. The URI stem excludes the query string, which matches the
+// Sigma rule's anchor: the pattern must appear in the path itself.
+// The regex is the Sigma selection unchanged, including the
+// URL-encoded alternatives, because IIS logs record the URI as
+// received. KQL "matches regex" uses RE2; the (?i) flag is supported.
+WebAccess_CL
+| where cs_uri_stem_s matches regex @"(?i)^[^?]*([/\\]|%2f|%5c)(\(|%28)[a-z](\(|%28)[^?]*([/\\]|%2f|%5c)(\.\.|%2e%2e|\.%2e|%2e\.)"
+| project TimeGenerated, ComputerName, c_ip_s, cs_method_s, cs_uri_stem_s, cs_uri_query_s, sc_status_d, cs_username_s, cs_user_agent_s

@@ -1,0 +1,24 @@
+IIS Path Equivalence Probing Burst From One Source (CVE-2026-105519)
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma
+correlation rule of the same name.
+Sigma source: sigma/iis_path_equivalence_probing_correlation.yml
+
+Log set and field mapping: see the notes in
+iis_path_equivalence_bypass_attempt.leql.
+
+This query applies the base rule's selection, then groups by
+source address and host and counts events, mirroring the Sigma
+correlation rule (event_count >= 5 in 5m, group-by c-ip and
+ComputerName). LEQL returns the counts per group; the threshold
+itself is applied where the query is used as an alert: alert when
+a group's count reaches 5 inside a 5 minute window. Threshold and
+window are tuning starting points: expect shared egress
+(corporate NAT, load balancers hiding the real source) to need a
+higher threshold. Check the burst's responses by hand - any 2xx
+anonymous answer inside it is the success rule's territory.
+
+--- LEQL query ---
+where(
+  url = /(?i)^[^?]*([\/\\]|%2f|%5c)(\(|%28)[a-z](\(|%28)[^?]*([\/\\]|%2f|%5c)(\.\.|%2e%2e|\.%2e|%2e\.)/
+)
+| groupby(source_ip, host) calculate(count)

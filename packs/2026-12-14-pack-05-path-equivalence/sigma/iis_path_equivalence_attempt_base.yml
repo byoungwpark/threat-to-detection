@@ -1,0 +1,30 @@
+title: IIS Path Equivalence Bypass Attempt Base (CVE-2026-105519)
+name: iis_path_equivalence_attempt_base
+id: d8ea89e3-06b3-4b64-b03b-0f38ec509ffa
+status: test
+description: |
+  Counting base for the CVE-2026-105519 probing correlation: every
+  web request carrying the path equivalence shape (a
+  cookieless-session-style "(<letter>(" segment followed by a ".."
+  segment in the same path, plain or URL-encoded). Identical
+  detection to the attempt rule, kept at low level so single
+  probes do not page anyone; alerting on volume belongs to the
+  correlation rule that counts this base per source and host.
+references:
+  - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519
+  - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+author: Byoungwook Park
+date: 2026/12/14
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - cve.2026-105519
+logsource:
+  category: webserver
+detection:
+  selection_path_pattern:
+    c-uri|re: '(?i)^[^?]*([/\\]|%2f|%5c)(\(|%28)[a-z](\(|%28)[^?]*([/\\]|%2f|%5c)(\.\.|%2e%2e|\.%2e|%2e\.)'
+  condition: selection_path_pattern
+falsepositives:
+  - Expected wherever scanners, researchers or the estate's own validation exercise the public WAF pattern. This rule is a counting base only.
+level: low

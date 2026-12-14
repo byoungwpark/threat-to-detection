@@ -1,0 +1,19 @@
+IIS Path Equivalence Access Bypass Attempt (CVE-2026-105519)
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma rule of
+the same name.
+Sigma source: sigma/iis_path_equivalence_bypass_attempt.yml
+
+Log set and field mapping: run against the IIS / web access log set
+with W3C-style fields mapped to InsightIDR names - url for the Sigma
+c-uri (URI stem, without the query string), status for sc-status,
+user for cs-username, source_ip for c-ip, host for ComputerName.
+The regex is the Sigma selection unchanged, including the
+URL-encoded alternatives, because IIS logs record the URI as
+received; the /i flag makes it case-insensitive. Verify the field
+names against your log set's parsed fields before saving as an
+alert - InsightIDR parsing of IIS logs varies by collection method.
+
+--- LEQL query ---
+where(
+  url = /(?i)^[^?]*([\/\\]|%2f|%5c)(\(|%28)[a-z](\(|%28)[^?]*([\/\\]|%2f|%5c)(\.\.|%2e%2e|\.%2e|%2e\.)/
+)

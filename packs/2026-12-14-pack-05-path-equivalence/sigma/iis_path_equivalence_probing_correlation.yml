@@ -1,0 +1,40 @@
+title: IIS Path Equivalence Probing Burst From One Source (CVE-2026-105519)
+id: 86158772-e41b-4db2-952e-a004cc909b52
+status: test
+description: |
+  Detects repeated CVE-2026-105519 path equivalence attempts from
+  one source against one host: five or more requests carrying the
+  cookieless-session-style segment plus ".." path shape inside
+  five minutes. A single attempt can be a scanner checking one
+  URL; a burst is an actor working through a list of protected
+  endpoints or path variants against a Forms-authentication
+  application, which is how the bypass gets tuned until one form
+  slips past the access restriction. Check the burst's responses:
+  any 2xx anonymous answer inside it is the success rule's
+  territory and a likely compromise, and the source belongs in
+  the retro-hunt over the whole exposure window, not just the
+  burst.
+references:
+  - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519
+  - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+author: Byoungwook Park
+date: 2026/12/14
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.reconnaissance
+  - attack.t1595
+  - cve.2026-105519
+correlation:
+  type: event_count
+  rules:
+    - iis_path_equivalence_attempt_base
+  group-by:
+    - c-ip
+    - ComputerName
+  timespan: 5m
+  condition:
+    gte: 5
+falsepositives:
+  - Authorized vulnerability scanning and the estate's own detection validation produce bursts of this pattern deliberately. Confirm against scan schedules and change records; an unannounced burst against a production Forms-authentication application is the signal this rule exists for.
+level: medium

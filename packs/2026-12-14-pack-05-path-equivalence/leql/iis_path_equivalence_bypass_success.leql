@@ -1,0 +1,22 @@
+IIS Path Equivalence Bypass Likely Succeeded - Anonymous Success
+Response (CVE-2026-105519)
+LEQL (Rapid7 InsightIDR Log Search) conversion of the Sigma rule of
+the same name.
+Sigma source: sigma/iis_path_equivalence_bypass_success.yml
+
+Log set and field mapping: see the notes in
+iis_path_equivalence_bypass_attempt.leql. The Sigma selections map
+one to one: the path pattern regex, status 200-299, and an
+anonymous user ("-" in W3C logs; if your parser drops the field
+for anonymous requests, replace the user condition with a
+missing-field check in your tenant). A hit means the protected
+resource answered an unauthenticated request: identify what was
+served, check machine key exposure, and run Pack 04's
+post-exploitation rules over the same host and window.
+
+--- LEQL query ---
+where(
+  url = /(?i)^[^?]*([\/\\]|%2f|%5c)(\(|%28)[a-z](\(|%28)[^?]*([\/\\]|%2f|%5c)(\.\.|%2e%2e|\.%2e|%2e\.)/
+  AND status >= 200 AND status < 300
+  AND (user = "-" OR user = "")
+)

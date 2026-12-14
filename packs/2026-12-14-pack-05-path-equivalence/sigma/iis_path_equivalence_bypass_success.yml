@@ -1,0 +1,48 @@
+title: IIS Path Equivalence Bypass Likely Succeeded - Anonymous Success Response (CVE-2026-105519)
+id: 24807010-23d1-4fe2-969f-79cf5c8c92cb
+status: test
+description: |
+  Detects the CVE-2026-105519 path equivalence request shape
+  answered with a success status to an anonymous request: the
+  cookieless-session-style segment and ".." segment in the path,
+  a 2xx response, and no authenticated user on the log line. That
+  combination is what a successful bypass looks like in IIS logs -
+  the configuration-based access restriction evaluated one path
+  form, the handler served the protected resource under the other,
+  and the request reached Forms-authentication-protected content
+  or functionality without a login. A 4xx response to the same
+  pattern is a probe that failed; a 2xx anonymous response means
+  the protected endpoint answered. Treat a hit as a likely
+  compromise of the application until the served resource is
+  identified: check what the endpoint does, whether ASP.NET
+  machine keys could have been exposed, and run the
+  post-exploitation rules in Pack 04 (w3wp child processes,
+  machine key harvest) over the same host and window.
+references:
+  - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519
+  - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-105519
+author: Byoungwook Park
+date: 2026/12/14
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.defense_evasion
+  - attack.t1036
+  - cve.2026-105519
+logsource:
+  category: webserver
+detection:
+  selection_path_pattern:
+    c-uri|re: '(?i)^[^?]*([/\\]|%2f|%5c)(\(|%28)[a-z](\(|%28)[^?]*([/\\]|%2f|%5c)(\.\.|%2e%2e|\.%2e|%2e\.)'
+  selection_success_status:
+    sc-status|gte: 200
+    sc-status|lt: 300
+  selection_anonymous:
+    cs-username:
+      - '-'
+      - ''
+  condition: selection_path_pattern and selection_success_status and selection_anonymous
+falsepositives:
+  - A public, unauthenticated endpoint whose normal URLs combine a cookieless session token with a ".." segment would match; that combination is not a standard ASP.NET URL shape, but confirm the served resource before declaring compromise. Authorized validation against a test endpoint also produces this pattern deliberately.
+level: critical

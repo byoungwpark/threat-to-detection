@@ -1,0 +1,18 @@
+// IIS Path Equivalence Bypass Likely Succeeded - Anonymous Success
+// Response (CVE-2026-105519)
+// KQL (Microsoft Sentinel) conversion of the Sigma rule of the same name.
+// Sigma source: sigma/iis_path_equivalence_bypass_success.yml
+//
+// Same WebAccess_CL field mapping as
+// iis_path_equivalence_bypass_attempt.kql. The Sigma selections map
+// one to one: the path pattern regex, sc-status 200-299, and an
+// anonymous cs-username ("-" in W3C logs, empty in some schemas).
+// A hit means the protected resource answered an unauthenticated
+// request: identify what was served, check machine key exposure,
+// and run Pack 04's post-exploitation rules over the same host and
+// window before closing the incident.
+WebAccess_CL
+| where cs_uri_stem_s matches regex @"(?i)^[^?]*([/\\]|%2f|%5c)(\(|%28)[a-z](\(|%28)[^?]*([/\\]|%2f|%5c)(\.\.|%2e%2e|\.%2e|%2e\.)"
+| where sc_status_d >= 200 and sc_status_d < 300
+| where cs_username_s == "-" or cs_username_s == ""
+| project TimeGenerated, ComputerName, c_ip_s, cs_method_s, cs_uri_stem_s, cs_uri_query_s, sc_status_d, cs_username_s, cs_user_agent_s

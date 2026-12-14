@@ -1,0 +1,46 @@
+title: IIS Path Equivalence Access Bypass Attempt (CVE-2026-105519)
+id: b819d773-e3ef-487f-a9fb-07c78ef43113
+status: test
+description: |
+  Detects the request shape used to exploit CVE-2026-105519, an
+  improper resolution of path equivalence (CWE-41) in Microsoft
+  Internet Information Services (IIS). The flaw makes two parts of
+  the request pipeline disagree about which resource a URL names:
+  the configuration-based access restriction evaluates one path
+  form, the handler serves another, and an unauthenticated request
+  reaches an endpoint that ASP.NET Forms authentication was meant
+  to protect. Microsoft's published Azure WAF rule matches the two
+  ingredients of the crafted path on the decoded, lowercased URI:
+  a cookieless-session-style segment, "(<letter>(", followed later
+  in the path by a ".." segment before the query string. This rule
+  carries the same two ingredients, in the same order, into web
+  server logs for estates that are not behind Azure WAF or another
+  managed ruleset. Because IIS W3C logs record the URI as received,
+  the pattern also accepts the URL-encoded forms of the
+  parentheses, separators and dots. Exploitation was confirmed in
+  the wild before the out-of-band fix of 2026-12-10; the flaw was
+  added to CISA KEV the same day. Affected: IIS on Windows Server
+  2016 to 2025 and Windows 10/11 below the fixed builds, where the
+  application uses ASP.NET Forms authentication together with a
+  configuration-based access restriction.
+references:
+  - https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519
+  - https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - https://nvd.nist.gov/vuln/detail/CVE-2026-105519
+author: Byoungwook Park
+date: 2026/12/14
+tags:
+  - attack.initial_access
+  - attack.t1190
+  - attack.defense_evasion
+  - attack.t1036
+  - cve.2026-105519
+logsource:
+  category: webserver
+detection:
+  selection_path_pattern:
+    c-uri|re: '(?i)^[^?]*([/\\]|%2f|%5c)(\(|%28)[a-z](\(|%28)[^?]*([/\\]|%2f|%5c)(\.\.|%2e%2e|\.%2e|%2e\.)'
+  condition: selection_path_pattern
+falsepositives:
+  - Legitimate cookieless ASP.NET sessions put a "(S(<id>))" token in the URL, but a ".." segment later in the same path is not part of normal cookieless traffic. Custom rewrite rules or legacy applications that combine cookieless session URLs with relative-path segments can match; confirm against the application's normal URL shapes before treating a hit as an attack. Defender, scanner and researcher validation of the public WAF pattern also produces this request deliberately.
+level: high

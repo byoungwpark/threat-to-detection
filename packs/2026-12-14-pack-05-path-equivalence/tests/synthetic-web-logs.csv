@@ -1,0 +1,27 @@
+case_id,TimeGenerated,ComputerName,c-ip,cs-method,c-uri,sc-status,cs-username,expected_attempt,expected_success,expected_base,expected_correlation,notes
+W01,2026-12-14T15:00:00Z,srv-web-01,192.0.2.10,GET,/app/(S(abc123))/admin/..,404,-,FIRE,NO FIRE,FIRE,NO FIRE,"Attempt: plain pattern, 404 - probe failed, success rule silent"
+W02,2026-12-14T15:01:00Z,srv-web-01,192.0.2.11,GET,/app/(S(abc123))/admin/..,200,-,FIRE,FIRE,FIRE,NO FIRE,Success: plain pattern answered 200 to an anonymous request
+W03,2026-12-14T15:02:00Z,srv-web-01,192.0.2.12,GET,/app/%28S%28abc123%29%29/admin/%2e%2e,200,-,FIRE,FIRE,FIRE,NO FIRE,Success: fully URL-encoded pattern - IIS logs the URI as received
+W04,2026-12-14T15:03:00Z,srv-web-01,192.0.2.13,GET,/app/(S(abc123))/admin/..,302,-,FIRE,NO FIRE,FIRE,NO FIRE,Attempt only: 302 redirect to login means the restriction held
+W05,2026-12-14T15:04:00Z,srv-web-01,192.0.2.14,GET,/app/(S(abc123))/admin/..,200,jdoe,FIRE,NO FIRE,FIRE,NO FIRE,Attempt only: 200 but authenticated user - success rule requires anonymous
+W06,2026-12-14T15:05:00Z,srv-web-01,192.0.2.15,GET,/app/(S(abc123))/admin/..,403,-,FIRE,NO FIRE,FIRE,NO FIRE,Attempt only: 403 - access restriction enforced
+W07,2026-12-14T15:06:00Z,srv-web-01,192.0.2.16,GET,/app/(a(b))/protected/..,200,-,FIRE,FIRE,FIRE,NO FIRE,"Success: lowercase non-S letter token - the shape is any letter, not just S"
+W08,2026-12-14T15:07:00Z,srv-web-01,192.0.2.17,GET,/app\(S(abc123))\admin\..,200,-,FIRE,FIRE,FIRE,NO FIRE,Success: backslash separators
+W14,2026-12-14T15:08:00Z,srv-web-01,192.0.2.18,GET,/app/(S(abc123))/admin/.%2e,200,-,FIRE,FIRE,FIRE,NO FIRE,Success: mixed plain/encoded dots
+W09,2026-12-14T15:10:00Z,srv-web-01,192.0.2.20,GET,/app/(S(abc123))/default.aspx,200,-,NO FIRE,NO FIRE,NO FIRE,NO FIRE,"Negative: legitimate cookieless session URL, no .. segment"
+W10,2026-12-14T15:11:00Z,srv-web-01,192.0.2.21,GET,/app/admin/../default.aspx,200,-,NO FIRE,NO FIRE,NO FIRE,NO FIRE,Negative: .. traversal shape without the cookieless token
+W11,2026-12-14T15:12:00Z,srv-web-01,192.0.2.22,GET,/app/../(S(abc123))/default.aspx,200,-,NO FIRE,NO FIRE,NO FIRE,NO FIRE,"Negative: wrong order - .. before the token, not after"
+W12,2026-12-14T15:13:00Z,srv-web-01,192.0.2.23,GET,/app/default.aspx,200,-,NO FIRE,NO FIRE,NO FIRE,NO FIRE,Negative: ordinary page request
+W13,2026-12-14T15:14:00Z,srv-web-01,192.0.2.24,GET,/app/page.aspx?next=/(S(x))/..,200,-,NO FIRE,NO FIRE,NO FIRE,NO FIRE,Negative: pattern only inside the query string - the anchor keeps it silent
+W15,2026-12-14T15:15:00Z,srv-web-01,192.0.2.25,GET,/app/%2528S%2528abc%2529%2529/admin/%252e%252e,200,-,NO FIRE,NO FIRE,NO FIRE,NO FIRE,"Negative: double-encoded pattern - documented limit, not covered"
+W16,2026-12-14T16:00:00Z,srv-web-05,192.0.2.50,GET,/app/(S(a1))/admin/..,404,-,FIRE,NO FIRE,FIRE,FIRE,Burst 1/5
+W17,2026-12-14T16:01:00Z,srv-web-05,192.0.2.50,GET,/app/(S(a2))/reports/..,404,-,FIRE,NO FIRE,FIRE,FIRE,Burst 2/5
+W18,2026-12-14T16:02:00Z,srv-web-05,192.0.2.50,GET,/app/(S(a3))/config/..,403,-,FIRE,NO FIRE,FIRE,FIRE,Burst 3/5
+W19,2026-12-14T16:03:00Z,srv-web-05,192.0.2.50,GET,/app/(S(a4))/users/..,404,-,FIRE,NO FIRE,FIRE,FIRE,Burst 4/5
+W20,2026-12-14T16:04:00Z,srv-web-05,192.0.2.50,GET,/app/(S(a5))/admin/..,404,-,FIRE,NO FIRE,FIRE,FIRE,Burst 5/5: threshold reached inside 5 minutes
+W21,2026-12-14T17:00:00Z,srv-web-06,192.0.2.60,GET,/app/(S(b1))/admin/..,404,-,FIRE,NO FIRE,FIRE,NO FIRE,Sub-threshold 1/4
+W22,2026-12-14T17:01:00Z,srv-web-06,192.0.2.60,GET,/app/(S(b2))/admin/..,404,-,FIRE,NO FIRE,FIRE,NO FIRE,Sub-threshold 2/4
+W23,2026-12-14T17:02:00Z,srv-web-06,192.0.2.60,GET,/app/(S(b3))/admin/..,404,-,FIRE,NO FIRE,FIRE,NO FIRE,Sub-threshold 3/4
+W24,2026-12-14T17:03:00Z,srv-web-06,192.0.2.60,GET,/app/(S(b4))/admin/..,404,-,FIRE,NO FIRE,FIRE,NO FIRE,Sub-threshold 4/4: one short of the threshold
+W25,2026-12-14T16:02:30Z,srv-web-99,192.0.2.50,GET,/app/(S(a9))/admin/..,404,-,FIRE,NO FIRE,FIRE,NO FIRE,Negative: same source inside the burst window but a different host - separate group
+W26,2026-12-14T16:11:00Z,srv-web-05,192.0.2.50,GET,/app/(S(a6))/admin/..,404,-,FIRE,NO FIRE,FIRE,NO FIRE,"Negative: same source and host, 11 minutes after burst start - outside the 5-minute window"

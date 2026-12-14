@@ -44,6 +44,12 @@ remember-me key, and `security/usergroup/default/users.xml`, which holds
 the administrator password digest), consistent with the later chain steps
 that forge a remember-me cookie and reach code execution.
 
+![How the GeoServer chain works: a slash-prefixed service parameter bypasses the role check, the dispatcher runs the admin stored-query operation anonymously, and GetFeatureById XInclude reads server files](mechanism.png)
+
+*The chain in one picture. This pack's rules watch each step: the
+service-slash bypass attempt, unauthenticated stored-query creation,
+and the WFS XInclude file-read/SSRF pattern.*
+
 ## Affected and fixed versions
 
 - GeoServer: affected 2.27.6 and earlier, 2.28.0 to 2.28.5, 3.0.0 to
